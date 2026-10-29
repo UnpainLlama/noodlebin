@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.dev.vars
+legacy*.json
+noodlebin-data/
+*.log

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>noodlebin</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="shell" id="shell">
+ <div class="mbar">
+  <div class="mb" data-m="Edit">Edit</div><div class="mb" data-m="Tree">Tree</div><div class="mb" data-m="Search">Search</div><div class="mb" data-m="View">View</div><div class="mb" data-m="Help">Help</div>
+ </div>
+ <div class="tool">
+  <button class="tb-btn" id="bsv" title="Save (Ctrl+S)">[save]</button>
+  <div class="sep1"></div>
+  <button class="tb-btn" id="bn" title="New node">[+] node</button><button class="tb-btn" id="bs" title="New child node">[+] child node</button><button class="tb-btn" id="bu" title="Upload file">[+] file</button>
+  <div class="sep1"></div>
+  <button class="tb-btn" data-c="bold"><b>B</b></button><button class="tb-btn" data-c="italic"><i>I</i></button><button class="tb-btn" data-c="underline"><u>U</u></button>
+  <div class="sep1"></div>
+  <button class="tb-btn" data-c="undo">[&#8630;] undo</button><button class="tb-btn" data-c="redo">[&#8631;] redo</button>
+  <div class="fs"><input id="q" type="text" placeholder="Search archive..." aria-label="Search archive" spellcheck="false"><button class="tb-btn" id="qx" title="Clear search" hidden>&times;</button><button class="tb-btn" id="qf" title="Date filters">filter</button></div>
+ </div>
+ <div class="flt" id="flt" hidden><label>date <select id="fd"><option value="c">created</option><option value="u">modified</option></select></label><label>month <select id="fm"></select></label><label>week <select id="fw"><option value="">whole month</option><option value="1">1st (1-7)</option><option value="2">2nd (8-14)</option><option value="3">3rd (15-21)</option><option value="4">4th (22-end)</option></select></label><label>year <input id="fy" size="4" maxlength="4" placeholder="any"></label><button class="tb-btn" id="fc">clear</button></div>
+ <div class="main">
+  <div class="tp" id="tp"><div class="tree" id="tree"></div></div>
+  <div class="cp">
+   <div class="ct"><strong id="tt"></strong><span id="pp"></span></div>
+   <div class="body" id="bd">
+    <div id="emp" class="emp"><strong>No nodes yet</strong><button class="tb-btn" id="bf">Create first node</button></div>
+    <div id="ed" contenteditable="true" spellcheck="false" data-ph="Write here. Right-click for insert, format and lists." hidden></div>
+    <div id="fv" class="fv" hidden></div>
+   </div>
+   <div class="sb"><span class="dot" id="dot"></span><span id="st" role="status" aria-live="polite">loading...</span><span>|</span><span>node: <span id="sn">none</span></span></div>
+  </div>
+ </div>
+</div>
+<div class="pop" id="pop" hidden><input id="ask" aria-label="Input"></div>
+<div class="ov" id="ov" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dt"><div id="dt"></div><p id="dd"></p><div class="da"><button class="tb-btn" id="dc">Cancel</button><button class="tb-btn dng" id="dy">Delete</button></div></div></div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
