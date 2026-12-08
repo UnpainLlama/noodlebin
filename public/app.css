@@ -73,8 +73,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dlg{background:#111;border:1px solid #5a0000;padding:14px 16px;max-width:360px;font:12px/1.5 var(--ui);color:var(--tx)}
 #dt{color:var(--hi);font-weight:bold;margin-bottom:6px}.dlg p{margin-bottom:12px}.da{display:flex;justify-content:flex-end;gap:8px}
 .login{max-width:340px;margin:12vh auto;padding:0 16px;font:12px/1.6 var(--mono)}
+.login h1{color:var(--hi);font:16px var(--mono);margin-bottom:8px}
 .login p{margin-bottom:10px;color:var(--dm)}
-.login input{width:100%;margin-bottom:8px;background:#000;border:1px solid var(--bh);color:var(--gr);font:11px var(--mono);padding:3px 5px;outline:none}
+.login label{display:block;color:var(--dm);margin-bottom:3px}
+.login input{display:block;width:100%;margin-bottom:8px;background:#000;border:1px solid var(--bh);color:var(--gr);font:11px var(--mono);padding:3px 5px;outline:none}
 .login .tb-btn{padding:4px 12px}
 #lm{margin-top:10px;min-height:1.6em;color:var(--dm)}#lm.err{color:#f66}
 @media(max-width:600px){.tp{width:150px;min-width:150px}.fs input{width:100px}}
+
+.login .tb-btn:disabled{opacity:.6;cursor:wait}
