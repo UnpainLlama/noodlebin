@@ -3,22 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>noodlebin</title>
+<title>noodlebin — sign in</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
 <main class="login">
- <div id="v-in" hidden>
-  <p>Sign in with your passkey.</p>
-  <button class="tb-btn" id="b-in">[ sign in ]</button>
- </div>
- <div id="v-setup" hidden>
-  <p id="setup-p">No passkey is enrolled yet. Enter the setup token to enroll this device.</p>
-  <input id="tok" type="password" autocomplete="off" placeholder="setup token" aria-label="Setup token">
-  <input id="lbl" type="text" autocomplete="off" placeholder="device name (optional)" aria-label="Device name">
-  <button class="tb-btn" id="b-setup">[ enroll this device ]</button>
- </div>
+ <h1>noodlebin</h1>
+ <p>Enter your password to continue.</p>
+ <form id="login-form">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+  <button class="tb-btn" id="login-button" type="submit">[ sign in ]</button>
+ </form>
  <div id="lm" role="status" aria-live="polite"></div>
 </main>
 <script type="module" src="/js/login.js"></script>
