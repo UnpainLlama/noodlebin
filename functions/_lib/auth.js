@@ -55,7 +55,7 @@ async function verify(env, token) {
 }
 
 function getCookie(request, name) {
-  const item = (request.headers.get('cookie') || '').split(/;\\s*/).find((c) => c.startsWith(name + '='));
+  const item = (request.headers.get('cookie') || '').split(/;\s*/).find((c) => c.startsWith(name + '='));
   return item ? item.slice(name.length + 1) : '';
 }
 
