@@ -3,4 +3,4 @@ DATA_REPO=your-github-name/noodlebin-data
 DATA_BRANCH=main
 GITHUB_TOKEN=github_pat_xxxxxxxx
 SESSION_SECRET=run-npm-run-secrets-to-generate-one
-SETUP_TOKEN=run-npm-run-secrets-to-generate-one
+APP_PASSWORD=choose-a-long-unique-password
