@@ -5,7 +5,7 @@ import { sessionOf } from './_lib/auth.js';
 const CSP = [
   "default-src 'none'",
   "script-src 'self'",
-  "style-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self'",
   "frame-src 'self'",
