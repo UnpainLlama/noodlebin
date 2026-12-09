@@ -46,7 +46,7 @@ export async function createBlob(env, body) {
 async function acquireLock(b) {
   const token = [...crypto.getRandomValues(new Uint8Array(24))].map((v) => v.toString(16).padStart(2, '0')).join('');
   const key = '_locks/save';
-  const expires = Date.now() + 90_000;
+  const expires = Date.now() + 300_000;
   const value = JSON.stringify({ token, expires });
   const created = await b.put(key, value, { onlyIf: { etagDoesNotMatch: '*' } });
   if (created) return { key, token };
@@ -97,7 +97,7 @@ export async function commit(env, { expectedRev, put = [], blobs = [], del = [] 
     const published = await b.put('index.json', indexPut.content, { onlyIf: condition });
     if (!published) throw new HttpError(409, 'Another device saved at the same time. Reload before saving again.');
 
-    if (del.length) await b.delete(del);
+    if (del.length) { try { await b.delete(del); } catch (error) { console.error('R2 cleanup failed after successful save', error); } }
     return { rev: await revOf(indexPut.content) };
   } finally {
     await releaseLock(b, lock);
