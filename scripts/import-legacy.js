@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the data-repo folder layout. Nothing is uploaded; you push the folder to your private repo yourself.
+// Builds an R2-compatible local object tree from the legacy single-file archive. Upload the files to R2 with Wrangler.
 //
 //   node scripts/import-legacy.js <legacy.json | -> <out-dir> [--force]
 //
@@ -49,14 +49,11 @@ for (const n of legacy) {
 }
 
 mkdirSync(join(out, 'notes'), { recursive: true });
-mkdirSync(join(out, 'auth'), { recursive: true });
-writeFileSync(join(out, 'archive.json'), JSON.stringify({ format: 1, app: 'noodlebin' }) + '\n');
 writeFileSync(join(out, 'index.json'), '{"v":1,"nodes":[\n' + nodes.map((n) => JSON.stringify(n)).join(',\n') + '\n]}\n');
-if (!existsSync(join(out, 'auth', 'credentials.json'))) writeFileSync(join(out, 'auth', 'credentials.json'), '[]\n');
 for (const [id, html] of notes) writeFileSync(join(out, 'notes', id + '.html'), html);
-writeFileSync(join(out, 'README.md'), '# noodlebin data\n\nPrivate data repo for noodlebin. The app commits here; do not edit by hand.\nException: to recover from losing every passkey, set `auth/credentials.json` to `[]`.\n');
+writeFileSync(join(out, 'README.md'), '# noodlebin R2 import\n\nUpload index.json and the notes/ objects to the private R2 bucket bound as BUCKET.\n');
 
 console.log(`${nodes.length} nodes, ${notes.length} note bodies written to ${out}`);
 if (noDate) console.log(`${noDate} node(s) had no valid dates in the old data; left undated.`);
 if (tooBig) console.log(`WARNING: ${tooBig} note(s) are over 2 MB; the app will not save edits to them until they are shortened.`);
-console.log(`\nNext:\n  cd ${out} && git init -b main && git add -A && git commit -m "initial data"\n  git remote add origin git@github.com:OWNER/noodlebin-data.git && git push -u origin main`);
+console.log(`\nUpload these objects to the R2 bucket bound as BUCKET. Example for the index:\n  npx wrangler r2 object put noodlebin-data/index.json --file ${out}/index.json`);
