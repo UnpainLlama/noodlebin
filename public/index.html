@@ -3,41 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>noodlebin</title>
+<meta name="theme-color" content="#111318">
+<title>noodlebin — your archive</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
 <div class="shell" id="shell">
- <div class="mbar">
-  <div class="mb" data-m="Edit">Edit</div><div class="mb" data-m="Tree">Tree</div><div class="mb" data-m="Search">Search</div><div class="mb" data-m="View">View</div><div class="mb" data-m="Help">Help</div>
- </div>
- <div class="tool">
-  <button class="tb-btn" id="bsv" title="Save (Ctrl+S)">[save]</button>
-  <div class="sep1"></div>
-  <button class="tb-btn" id="bn" title="New node">[+] node</button><button class="tb-btn" id="bs" title="New child node">[+] child node</button><button class="tb-btn" id="bu" title="Upload file">[+] file</button>
-  <div class="sep1"></div>
-  <button class="tb-btn" data-c="bold"><b>B</b></button><button class="tb-btn" data-c="italic"><i>I</i></button><button class="tb-btn" data-c="underline"><u>U</u></button>
-  <div class="sep1"></div>
-  <button class="tb-btn" data-c="undo">[&#8630;] undo</button><button class="tb-btn" data-c="redo">[&#8631;] redo</button>
-  <div class="fs"><input id="q" type="text" placeholder="Search archive..." aria-label="Search archive" spellcheck="false"><button class="tb-btn" id="qx" title="Clear search" hidden>&times;</button><button class="tb-btn" id="qf" title="Date filters">filter</button></div>
- </div>
- <div class="flt" id="flt" hidden><label>date <select id="fd"><option value="c">created</option><option value="u">modified</option></select></label><label>month <select id="fm"></select></label><label>week <select id="fw"><option value="">whole month</option><option value="1">1st (1-7)</option><option value="2">2nd (8-14)</option><option value="3">3rd (15-21)</option><option value="4">4th (22-end)</option></select></label><label>year <input id="fy" size="4" maxlength="4" placeholder="any"></label><button class="tb-btn" id="fc">clear</button></div>
- <div class="main">
-  <div class="tp" id="tp"><div class="tree" id="tree"></div></div>
-  <div class="cp">
-   <div class="ct"><strong id="tt"></strong><span id="pp"></span></div>
-   <div class="body" id="bd">
-    <div id="emp" class="emp"><strong>No nodes yet</strong><button class="tb-btn" id="bf">Create first node</button></div>
-    <div id="ed" contenteditable="true" spellcheck="false" data-ph="Write here. Right-click for insert, format and lists." hidden></div>
-    <div id="fv" class="fv" hidden></div>
-   </div>
-   <div class="sb"><span class="dot" id="dot"></span><span id="st" role="status" aria-live="polite">loading...</span><span>|</span><span>node: <span id="sn">none</span></span></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="noodlebin home"><span class="brand-mark">n</span><span>noodlebin</span></a>
+    <nav class="mbar" aria-label="Main menu">
+      <button class="mb" data-m="Edit" type="button">Edit</button>
+      <button class="mb" data-m="Tree" type="button">Tree</button>
+      <button class="mb" data-m="Search" type="button">Search</button>
+      <button class="mb" data-m="View" type="button">View</button>
+      <button class="mb" data-m="Help" type="button">Help</button>
+    </nav>
+    <div class="top-spacer"></div>
+    <span class="sync-label"><span class="sync-dot"></span> Private archive</span>
+  </header>
+
+  <section class="toolbar" aria-label="Editor tools">
+    <div class="tool-group">
+      <button class="tb-btn primary" id="bsv" title="Save changes (Ctrl+S)">Save changes</button>
+    </div>
+    <span class="tool-divider"></span>
+    <div class="tool-group">
+      <button class="tb-btn" id="bn" title="Create a new item">＋ New</button>
+      <button class="tb-btn" id="bs" title="Create a child item">＋ Child</button>
+      <button class="tb-btn" id="bu" title="Upload a file">↑ Upload</button>
+    </div>
+    <span class="tool-divider"></span>
+    <div class="tool-group format-tools">
+      <button class="tb-btn icon-btn" data-c="bold" aria-label="Bold" title="Bold"><b>B</b></button>
+      <button class="tb-btn icon-btn" data-c="italic" aria-label="Italic" title="Italic"><i>I</i></button>
+      <button class="tb-btn icon-btn" data-c="underline" aria-label="Underline" title="Underline"><u>U</u></button>
+      <button class="tb-btn" data-c="undo" title="Undo">↶</button>
+      <button class="tb-btn" data-c="redo" title="Redo">↷</button>
+    </div>
+    <div class="search-tools">
+      <div class="searchbox"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search your archive…" aria-label="Search archive" spellcheck="false"><button class="tb-btn clear-search" id="qx" title="Clear search" hidden>×</button></div>
+      <button class="tb-btn" id="qf" title="Filter by date">Filters</button>
+    </div>
+  </section>
+
+  <div class="flt" id="flt" hidden>
+    <label>Date <select id="fd"><option value="c">Created</option><option value="u">Modified</option></select></label>
+    <label>Month <select id="fm"></select></label>
+    <label>Week <select id="fw"><option value="">All month</option><option value="1">1st (1–7)</option><option value="2">2nd (8–14)</option><option value="3">3rd (15–21)</option><option value="4">4th (22–end)</option></select></label>
+    <label>Year <input id="fy" size="4" maxlength="4" placeholder="Any"></label>
+    <button class="tb-btn" id="fc">Clear filters</button>
   </div>
- </div>
+
+  <main class="main">
+    <aside class="tp" id="tp" aria-label="Archive navigation">
+      <div class="sidebar-head"><span>YOUR SPACE</span><span class="sidebar-count" id="tree-count"></span></div>
+      <div class="tree" id="tree"></div>
+      <div class="sidebar-foot"><span class="storage-icon">▣</span><span>Stored privately in R2</span></div>
+    </aside>
+    <section class="cp" aria-label="Editor">
+      <div class="ct"><div class="crumb-icon">▤</div><strong id="tt"></strong><span id="pp"></span></div>
+      <div class="body" id="bd">
+        <div id="emp" class="emp"><div class="empty-icon">✳</div><strong>Your archive starts here</strong><p>Create a note, add a folder, or upload a file. Your saved items are available on every device.</p><button class="tb-btn primary" id="bf">Create your first note</button></div>
+        <div id="ed" contenteditable="true" spellcheck="false" data-ph="Start writing… Use the toolbar or right-click for more options." hidden></div>
+        <div id="fv" class="fv" hidden></div>
+      </div>
+      <footer class="sb">
+        <span class="status-indicator" id="dot"></span>
+        <span id="st" role="status" aria-live="polite">Connecting…</span>
+        <span class="status-spacer"></span>
+        <span class="status-node">Selected: <b id="sn">None</b></span>
+        <span class="status-separator">·</span>
+        <span class="status-sync">Cloud storage</span>
+      </footer>
+    </section>
+  </main>
 </div>
+
 <div class="pop" id="pop" hidden><input id="ask" aria-label="Input"></div>
-<div class="ov" id="ov" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dt"><div id="dt"></div><p id="dd"></p><div class="da"><button class="tb-btn" id="dc">Cancel</button><button class="tb-btn dng" id="dy">Delete</button></div></div></div>
+<div class="ov" id="ov" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dt"><div id="dt"></div><p id="dd"></p><div class="da"><button class="tb-btn" id="dc">Cancel</button><button class="tb-btn danger" id="dy">Delete</button></div></div></div>
 <script type="module" src="/js/app.js"></script>
 </body>
 </html>
