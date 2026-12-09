@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Integrity check of a local clone of the data repo (run after migrating it, or whenever you like).
+// Integrity check of an exported local R2 object tree.
 //   node scripts/verify-data.js <path-to-data-repo>
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,8 +38,6 @@ for (const [sub, label] of [['notes', 'note'], ['files', 'file']]) {
   if (!existsSync(d)) continue;
   for (const f of readdirSync(d)) if (!f.startsWith('.') && !refs.has(`${sub}/${f}`)) bad(`orphan ${label}: ${sub}/${f} (no node refers to it; safe to delete)`);
 }
-try { if (!Array.isArray(JSON.parse(readFileSync(join(dir, 'auth', 'credentials.json'), 'utf8')))) bad('auth/credentials.json is not a list'); }
-catch { bad('auth/credentials.json missing or invalid'); }
 
 console.log(`${idx.nodes.length} nodes (${notes.length} notes) checked.`);
 if (problems.length) { console.log(problems.map((p) => ' - ' + p).join('\n')); process.exit(1); }
