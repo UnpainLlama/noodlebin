@@ -2,7 +2,7 @@
   "name": "noodlebin",
   "private": true,
   "type": "module",
-  "description": "Personal archive: Cloudflare Pages + a private GitHub repo as the data store.",
+  "description": "Full-screen personal archive on Cloudflare Pages with private R2 object storage.",
   "scripts": {
     "dev": "npx wrangler pages dev",
     "secrets": "node scripts/create-admin.js",
