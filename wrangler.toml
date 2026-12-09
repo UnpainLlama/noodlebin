@@ -3,7 +3,7 @@ pages_build_output_dir = "public"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Pages production: add the same R2 binding under Settings -> Bindings.
+# R2 binding for Pages Functions; keep this name in sync with env.BUCKET.
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "noodlebin-data"
