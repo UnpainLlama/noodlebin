@@ -1,97 +1,86 @@
-// The ONLY file that talks to GitHub. To move the data to another host, rewrite this file.
-// Config (secrets): DATA_REPO "owner/name", GITHUB_TOKEN (fine-grained, Contents read+write on that repo),
-// DATA_BRANCH (plain var, default main).
+// All archive data is stored in a Cloudflare R2 bucket bound as BUCKET.
+// Object layout: index.json, notes/{id}.html, files/{id}.{ext}, _staging/{random-id}.
 import { HttpError } from './http.js';
 
-const API = 'https://api.github.com';
+const EMPTY_INDEX = '{"v":1,"nodes":[\n\n]}\n';
 
-function cfg(env) {
-  if (!env.DATA_REPO || !env.GITHUB_TOKEN) throw new HttpError(500, 'DATA_REPO / GITHUB_TOKEN are not configured');
-  return { repo: env.DATA_REPO, token: env.GITHUB_TOKEN, branch: env.DATA_BRANCH || 'main' };
-}
-
-function gh(env, path, { method = 'GET', body, accept = 'application/vnd.github+json' } = {}) {
-  const c = cfg(env);
-  const headers = {
-    authorization: 'Bearer ' + c.token,
-    accept,
-    'x-github-api-version': '2022-11-28',
-    'user-agent': 'noodlebin',
-  };
-  let payload;
-  if (body !== undefined) {
-    headers['content-type'] = 'application/json';
-    payload = typeof body === 'string' || body instanceof ArrayBuffer ? body : JSON.stringify(body);
+function bucket(env) {
+  if (!env.BUCKET || typeof env.BUCKET.get !== 'function' || typeof env.BUCKET.put !== 'function') {
+    throw new HttpError(503, 'R2 storage is not connected. Add an R2 bucket binding named BUCKET to this Pages project.');
   }
-  return fetch(`${API}/repos/${c.repo}${path}`, { method, headers, body: payload });
+  return env.BUCKET;
 }
 
-async function fail(r) {
-  let m = '';
-  try { m = (await r.json()).message || ''; } catch { /* no body */ }
-  if (r.status === 429 || (r.status === 403 && /rate limit|abuse|secondary/i.test(m))) {
-    return new HttpError(429, 'GitHub rate limit hit. Wait a minute, then try again.', r.headers.get('retry-after'));
-  }
-  if (r.status === 401 || r.status === 403) return new HttpError(502, 'GitHub rejected the token (expired, or no access to the data repo).');
-  if (r.status === 404) return new HttpError(502, 'Data repo or branch not found. Check DATA_REPO and DATA_BRANCH.');
-  return new HttpError(502, `GitHub error ${r.status}${m ? ': ' + m : ''}`);
-}
-
-async function gj(env, path, opts) {
-  const r = await gh(env, path, opts);
-  if (!r.ok) throw await fail(r);
-  return r.json();
-}
-
-// Raw file at the branch tip. Returns a Response (stream it) or null if the path does not exist.
 export async function readRaw(env, path) {
-  const c = cfg(env);
-  const r = await gh(env, `/contents/${path}?ref=${encodeURIComponent(c.branch)}`, { accept: 'application/vnd.github.raw+json' });
-  if (r.status === 404) return null;
-  if (!r.ok) throw await fail(r);
-  return r;
+  return bucket(env).get(path);
 }
 
 export async function readText(env, path) {
-  const r = await readRaw(env, path);
-  return r ? r.text() : null;
+  const object = await readRaw(env, path);
+  return object ? object.text() : null;
 }
 
-// Upload a binary file as a git blob. `body` is the exact JSON GitHub expects: {"content":"<base64>","encoding":"base64"}
-export async function createBlob(env, body) {
-  const j = await gj(env, '/git/blobs', { method: 'POST', body });
-  return j.sha;
-}
-
-// Content hash of index.json. This is the optimistic-concurrency token between devices.
 export async function revOf(text) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(d)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// One atomic commit: put = [{path, content}], blobs = [{path, sha}], del = [path].
-// Deleting a path that does not exist is skipped (the git API would error).
-export async function commit(env, { message, put = [], blobs = [], del = [] }) {
-  const c = cfg(env);
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const ref = await gj(env, `/git/ref/heads/${encodeURIComponent(c.branch)}`);
-    const head = ref.object.sha;
-    const base = (await gj(env, `/git/commits/${head}`)).tree.sha;
-    const tree = [];
-    for (const f of put) tree.push({ path: f.path, mode: '100644', type: 'blob', content: f.content });
-    for (const b of blobs) tree.push({ path: b.path, mode: '100644', type: 'blob', sha: b.sha });
-    if (del.length) {
-      const t = await gj(env, `/git/trees/${base}?recursive=1`);
-      const have = new Set(t.tree.map((e) => e.path));
-      for (const p of new Set(del)) if (have.has(p)) tree.push({ path: p, mode: '100644', type: 'blob', sha: null });
-    }
-    if (!tree.length) return head;
-    const nt = await gj(env, '/git/trees', { method: 'POST', body: { base_tree: base, tree } });
-    const nc = await gj(env, '/git/commits', { method: 'POST', body: { message, tree: nt.sha, parents: [head] } });
-    const r = await gh(env, `/git/refs/heads/${encodeURIComponent(c.branch)}`, { method: 'PATCH', body: { sha: nc.sha, force: false } });
-    if (r.ok) return nc.sha;
-    if (r.status === 422 && attempt < 2) continue; // branch moved under us; rebuild on the new head
-    throw await fail(r);
+// Uploads are staged in R2 and copied to their final object key on save.
+export async function createBlob(body) {
+  let payload;
+  try {
+    const raw = body instanceof ArrayBuffer ? new TextDecoder().decode(body) : String(body);
+    payload = JSON.parse(raw);
+  } catch {
+    throw new HttpError(400, 'bad upload body');
   }
-  throw new HttpError(409, 'The data repo changed while saving. Try again.');
+  if (payload?.encoding !== 'base64' || typeof payload.content !== 'string') {
+    throw new HttpError(400, 'bad upload body');
+  }
+  const encoded = payload.content;
+  if (!encoded || encoded.length > 34 * 1024 * 1024 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
+    throw new HttpError(413, 'file is too large or invalid');
+  }
+  let binary;
+  try { binary = atob(encoded); } catch { throw new HttpError(400, 'invalid base64 upload'); }
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  const id = [...crypto.getRandomValues(new Uint8Array(20))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const env = createBlob.env;
+  if (!env) throw new HttpError(500, 'storage unavailable');
+  await bucket(env).put('_staging/' + id, bytes);
+  return id;
+}
+
+// Save all new objects first, then atomically publish index.json using its R2 ETag
+// as a compare-and-swap guard. Deletes happen only after the new index is visible.
+export async function commit(env, { message, expectedRev, put = [], blobs = [], del = [] }) {
+  void message;
+  const b = bucket(env);
+  const indexPut = put.find((f) => f.path === 'index.json');
+  if (!indexPut || typeof expectedRev !== 'string') throw new HttpError(400, 'missing archive index');
+
+  const current = await b.get('index.json');
+  const currentText = current ? await current.text() : EMPTY_INDEX;
+  if (await revOf(currentText) !== expectedRev) {
+    throw new HttpError(409, 'This archive changed on another device. Reload before saving again.');
+  }
+
+  for (const f of put) {
+    if (f.path !== 'index.json') await b.put(f.path, f.content);
+  }
+  for (const item of blobs) {
+    const staged = await b.get('_staging/' + item.sha);
+    if (!staged) throw new HttpError(400, 'an uploaded file expired before it was saved; upload it again');
+    await b.put(item.path, staged.body);
+    await b.delete('_staging/' + item.sha);
+  }
+
+  const condition = current ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' };
+  const published = await b.put('index.json', indexPut.content, { onlyIf: condition });
+  if (!published) {
+    throw new HttpError(409, 'Another device saved at the same time. Reload to get the latest archive before saving.');
+  }
+
+  if (del.length) await b.delete(del);
+  return { rev: await revOf(indexPut.content) };
 }
