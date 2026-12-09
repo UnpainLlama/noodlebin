@@ -35,7 +35,7 @@ export const api = {
   async save(payload) {
     return (await call('/api/save', { method: 'POST', headers: JSON_HDR, body: JSON.stringify(payload) })).json();
   },
-  // b64 = base64 of the file bytes. Body shape must match what GitHub's blob API expects.
+  // b64 = base64 of the file bytes. The API stages the upload in private R2 storage.
   async blob(b64) {
     const body = '{"content":"' + b64 + '","encoding":"base64"}';
     return (await (await call('/api/blob', { method: 'POST', headers: JSON_HDR, body })).json()).sha;
