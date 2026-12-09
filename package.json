@@ -8,8 +8,5 @@
     "secrets": "node scripts/create-admin.js",
     "import": "node scripts/import-legacy.js",
     "verify": "node scripts/verify-data.js"
-  },
-  "dependencies": {
-    "@simplewebauthn/server": "^13.3.1"
   }
 }
