@@ -28,7 +28,7 @@ const iso = () => new Date().toISOString();
 const uid = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => (b % 36).toString(36)).join('');
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 function h(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-function msg(m, s) { $('#st').textContent = m; $('#st').className = s === 'err' ? 'err' : ''; $('#dot').className = 'dot ' + (s || ''); }
+function msg(m, s) { $('#st').textContent = m; $('#st').className = s === 'err' ? 'err' : ''; $('#dot').className = 'status-indicator ' + (s || ''); }
 const fail = (e) => msg((e && e.message) || 'error', 'err');
 const idleMsg = () => (dirty ? msg('unsaved changes', 'busy') : msg('ready', 'ok'));
 function markDirty() { dirty = true; $('#bsv').classList.add('dirty'); msg('unsaved changes', 'busy'); }
@@ -453,7 +453,6 @@ const MB = {
     { l: 'Show / hide tree', f: () => $('#tp').classList.toggle('x') },
     { l: trash ? 'Show tree' : 'Trash', f: () => { trash = !trash; render(); } },
     { l: 'Empty trash...', f: emptyTrash }, '-',
-    { l: 'Add passkey on this device...', f: () => { location.href = '/login#add'; } },
     { l: 'Sign out', f: async () => { try { await api.logout(); } catch { /* redirected anyway */ } location.href = '/login'; } },
   ],
   Tree: () => { const n = liveSel(); return (n ? nodeMenu(n) : NEW).concat(['-', { l: 'Expand all', f: () => { S.nodes.forEach((n2) => open.add(n2.id)); keep(); render(); } }, { l: 'Collapse all', f: () => { open.clear(); keep(); render(); } }]); },
