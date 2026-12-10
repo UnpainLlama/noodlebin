@@ -8,6 +8,6 @@
     "secrets": "node scripts/create-admin.js",
     "import": "node scripts/import-legacy.js",
     "verify": "node scripts/verify-data.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --check public/js/app.js && node --check public/js/viewers.js && node --check public/js/save-policy.js && node --test tests/*.test.js"
   }
 }
