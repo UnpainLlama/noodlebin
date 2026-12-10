@@ -7,6 +7,38 @@ const INLINE = {
 export const fileUrl = (n, dl) =>
   `/api/files/${n.id}.${n.x}?name=${encodeURIComponent(n.f || n.t)}${dl ? '&dl=1' : ''}`;
 
+const IMAGE_EXTS = /^(png|jpe?g|gif|webp|avif)$/i;
+
+function safeImageFilename(value, ext) {
+  let name = String(value || 'image').replace(/[\\x00-\\x1f\\x7f"\\\\/:*?<>|]/g, '_').trim().slice(0, 120);
+  if (!name) name = 'image';
+  return /\\.[a-z0-9]{1,8}$/i.test(name) ? name : name + '.' + ext;
+}
+
+// Build a safe download target for note-embedded data images and private R2 image URLs.
+// External URLs are intentionally rejected: clean() does not permit external image sources.
+export function imageDownloadDetails(src, requestedName = 'image') {
+  if (typeof src !== 'string' || !src) return null;
+
+  const data = /^data:(image\\/(?:png|jpeg|gif|webp));base64,/i.exec(src);
+  if (data) {
+    const ext = data[1].split('/')[1].toLowerCase().replace('jpeg', 'jpg');
+    return { href: src, filename: safeImageFilename(requestedName, ext) };
+  }
+
+  let url;
+  try { url = new URL(src, 'https://noodlebin.invalid'); } catch { return null; }
+  if (url.origin !== 'https://noodlebin.invalid') return null;
+  const match = /^\\/api\\/files\\/[a-z0-9]{8,16}\\.(png|jpe?g|gif|webp|avif)$/i.exec(url.pathname);
+  if (!match || !IMAGE_EXTS.test(match[1])) return null;
+
+  const ext = match[1].toLowerCase();
+  const filename = safeImageFilename(url.searchParams.get('name') || requestedName, ext);
+  url.searchParams.set('name', filename);
+  url.searchParams.set('dl', '1');
+  return { href: url.pathname + url.search, filename };
+}
+
 const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
 function el(t, c, x) {

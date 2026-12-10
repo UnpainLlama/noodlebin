@@ -1,7 +1,7 @@
 // noodlebin UI. All edits stay in memory until [save] (or Ctrl+S): one save = one commit to the data repo.
 import { api } from './api.js';
 import { pickFiles, prepare } from './upload.js';
-import { renderFile, clean } from './viewers.js';
+import { renderFile, clean, imageDownloadDetails } from './viewers.js';
 
 const $ = (s) => document.querySelector(s);
 const ed = $('#ed'), fv = $('#fv'), T = $('#tree');
@@ -353,6 +353,12 @@ function img(f) {
   r.readAsDataURL(f);
 }
 function pickImg() { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => { if (i.files[0]) img(i.files[0]); }; i.click(); }
+function downloadImage(im) {
+  const details = imageDownloadDetails(im.getAttribute('src') || '', im.alt || ((cur() && cur().t) ? cur().t + ' image' : 'image'));
+  if (!details) return msg('this image cannot be downloaded', 'err');
+  const a = h('a'); a.href = details.href; a.download = details.filename; a.hidden = true;
+  document.body.append(a); a.click(); a.remove();
+}
 function ask(ph, cb) {
   const s = getSelection(), r = s.rangeCount ? s.getRangeAt(0).cloneRange() : null, i = $('#ask'), p = $('#pop');
   const b = r && ed.contains(r.commonAncestorContainer) && r.getClientRects().length ? r.getBoundingClientRect() : ed.getBoundingClientRect();
@@ -418,7 +424,7 @@ function ctx(t, x, y) {
     const a = t.closest('a'), im = t.closest('img'), td = t.closest('td'), s = getSelection(), hasSel = s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode);
     let it = [];
     if (a) it = [{ l: 'Open link', f: () => window.open(a.href, '_blank', 'noopener') }, { l: 'Copy link', f: () => navigator.clipboard.writeText(a.href).catch(nop) }, { l: 'Edit link', f: () => { selNode(a); ask('link url, then Enter', (u) => { a.href = nu(u); markDirty(); }); } }, { l: 'Remove link', f: () => { selNode(a); ex('unlink'); } }, '-'];
-    else if (im) it = [{ l: 'Alt text...', f: () => ask('alt text, then Enter', (v) => { im.alt = v; markDirty(); }) }, { l: 'Remove image', f: () => { im.remove(); markDirty(); } }, '-'];
+    else if (im) it = [{ l: 'Download image', f: () => downloadImage(im) }, { l: 'Alt text...', f: () => ask('alt text, then Enter', (v) => { im.alt = v; markDirty(); }) }, { l: 'Remove image', f: () => { im.remove(); markDirty(); } }, '-'];
     else if (td) it = [{ l: 'Add row below', f: () => { const rw = td.parentNode, nr = rw.cloneNode(true); [...nr.cells].forEach((c) => { c.innerHTML = '<br>'; }); rw.after(nr); markDirty(); } }, { l: 'Delete row', f: () => { const tb = td.closest('table'); (tb.rows.length > 1 ? td.parentNode : tb).remove(); markDirty(); } }, { l: 'Delete table', f: () => { td.closest('table').remove(); markDirty(); } }, '-'];
     menu(it.concat(hasSel ? CMS : CMB), x, y); return true;
   }

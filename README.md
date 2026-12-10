@@ -35,6 +35,10 @@ Copy `.dev.vars.example` to `.dev.vars`, set both secrets, and configure the R2 
 npm run dev
 ```
 
+## Image downloads
+
+Right-click or long-press an image inside a note and choose **Download image**. Embedded images download as image files, while images attached as file nodes use the existing download link. Private R2 image links are requested in attachment mode and remain protected by the signed-in session.
+
 ## Cross-device behavior
 
 Every signed-in device reads the same `index.json` and objects from R2. Press **Save** or `Ctrl+S` to publish edits. Other devices see saved changes after reload. The app does not currently provide live collaborative editing; conflicting saves return HTTP 409 rather than silently overwriting data.
