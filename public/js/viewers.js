@@ -10,9 +10,9 @@ export const fileUrl = (n, dl) =>
 const IMAGE_EXTS = /^(png|jpe?g|gif|webp|avif)$/i;
 
 function safeImageFilename(value, ext) {
-  let name = String(value || 'image').replace(/[\\x00-\\x1f\\x7f"\\\\/:*?<>|]/g, '_').trim().slice(0, 120);
+  let name = String(value || 'image').replace(/[\x00-\x1f\x7f"\\/:*?<>|]/g, '_').trim().slice(0, 120);
   if (!name) name = 'image';
-  return /\\.[a-z0-9]{1,8}$/i.test(name) ? name : name + '.' + ext;
+  return /\.[a-z0-9]{1,8}$/i.test(name) ? name : name + '.' + ext;
 }
 
 // Build a safe download target for note-embedded data images and private R2 image URLs.
@@ -20,7 +20,7 @@ function safeImageFilename(value, ext) {
 export function imageDownloadDetails(src, requestedName = 'image') {
   if (typeof src !== 'string' || !src) return null;
 
-  const data = /^data:(image\\/(?:png|jpeg|gif|webp));base64,/i.exec(src);
+  const data = /^data:(image\/(?:png|jpeg|gif|webp));base64,/i.exec(src);
   if (data) {
     const ext = data[1].split('/')[1].toLowerCase().replace('jpeg', 'jpg');
     return { href: src, filename: safeImageFilename(requestedName, ext) };
@@ -29,7 +29,7 @@ export function imageDownloadDetails(src, requestedName = 'image') {
   let url;
   try { url = new URL(src, 'https://noodlebin.invalid'); } catch { return null; }
   if (url.origin !== 'https://noodlebin.invalid') return null;
-  const match = /^\\/api\\/files\\/[a-z0-9]{8,16}\\.(png|jpe?g|gif|webp|avif)$/i.exec(url.pathname);
+  const match = /^\/api\/files\/[a-z0-9]{8,16}\.(png|jpe?g|gif|webp|avif)$/i.exec(url.pathname);
   if (!match || !IMAGE_EXTS.test(match[1])) return null;
 
   const ext = match[1].toLowerCase();
