@@ -39,9 +39,11 @@ npm run dev
 
 Right-click or long-press an image inside a note and choose **Download image**. Embedded images download as image files, while images attached as file nodes use the existing download link. Private R2 image links are requested in attachment mode and remain protected by the signed-in session.
 
-## Cross-device behavior
+## Save behavior
 
-Every signed-in device reads the same `index.json` and objects from R2. Press **Save** or `Ctrl+S` to publish edits. Other devices see saved changes after reload. The app does not currently provide live collaborative editing; conflicting saves return HTTP 409 rather than silently overwriting data.
+Changes to notes, formatting, embedded images, checklists, titles, folders, bookmarks, tree order, trash operations, and completed file uploads automatically save after about 1.4 seconds without further edits. Press **Save now** or `Ctrl+S` to save immediately. Selecting items, searching, filtering, opening menus, expanding folders, copying, and downloading do not save by themselves. Switching notes commits the edited note to the pending save queue; signing out attempts to save pending changes and stays signed in if that save fails. A browser warning appears if you try to leave while changes are still pending.
+
+Each save writes to the same R2 archive. Other devices see saved changes after reload. The app does not provide live collaborative editing; conflicting saves return HTTP 409 rather than silently overwriting data.
 
 ## Security
 

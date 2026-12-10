@@ -109,3 +109,59 @@ button{color:inherit}
 @media(max-width:800px){.topbar{gap:14px;padding:0 14px}.toolbar{gap:8px;padding:8px 12px}.tp{width:245px;min-width:220px}.searchbox{min-width:160px}.format-tools{display:none}}
 @media(max-width:620px){.topbar{height:52px;min-height:52px;gap:12px}.brand{font-size:14px}.brand-mark{width:25px;height:25px}.mbar{gap:0}.mb{padding:6px 7px;font-size:11px}.sync-label{display:none}.toolbar{min-height:auto;gap:7px}.tool-divider{display:none}.toolbar .tool-group{gap:4px}.tb-btn{min-height:30px;padding:5px 8px;font-size:11px}.search-tools{width:100%;margin:0}.searchbox{flex:1;min-width:0}.main{position:relative}.tp{position:absolute;z-index:10;top:0;bottom:0;left:0;width:min(84vw,320px);min-width:0;box-shadow:14px 0 35px #0007}.tp.x{display:none}.cp{width:100%}.body{padding:22px 17px}.ct{padding:0 16px}.sb{padding:0 12px}.status-sync,.status-separator{display:none}}
 @media(max-width:390px){.mbar .mb{padding:5px 5px;font-size:10px}.toolbar .tool-group:nth-of-type(2) .tb-btn{padding:5px 6px}.status-node{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+
+/* Mobile navigation and touch layout */
+.archive-toggle{display:none}
+.tree-backdrop{display:none}
+@media(max-width:620px){
+  .topbar{height:54px;min-height:54px;gap:8px;padding:6px 10px}
+  .brand{gap:7px;font-size:14px;flex:none}
+  .brand-mark{width:25px;height:25px;border-radius:8px}
+  .archive-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:36px;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);color:#c4cad5;font-size:11px}
+  .archive-toggle[aria-expanded="true"]{background:#302a42;border-color:#68568e;color:#fff}
+  .mbar{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:1px;scrollbar-width:none}
+  .mbar::-webkit-scrollbar{display:none}
+  .mb{flex:none;white-space:nowrap;min-height:36px;padding:7px 8px;font-size:11px}
+  .top-spacer,.sync-label{display:none}
+  .toolbar{min-height:auto;align-content:flex-start;gap:7px;padding:8px}
+  .toolbar>.tool-group:first-child{flex:none}
+  .toolbar>.tool-group:nth-of-type(2){flex:1;justify-content:flex-end;min-width:0}
+  .toolbar>.tool-group:nth-of-type(2) .tb-btn{min-height:38px;padding:6px 9px;font-size:11px}
+  #bsv{min-height:38px;padding:6px 12px}
+  .tool-divider{display:none}
+  .format-tools{display:none}
+  .search-tools{order:3;width:100%;min-width:0;margin:0}
+  .searchbox{height:38px;flex:1;min-width:0}
+  .searchbox input{font-size:16px}
+  #qf{min-height:38px}
+  .flt{gap:9px;padding:10px 12px}
+  .flt label{flex:1 1 42%;min-width:120px;justify-content:space-between}
+  .flt select,.flt input{max-width:58%;font-size:13px}
+  .main{position:relative;min-height:0}
+  .tree-backdrop:not([hidden]){display:block;position:absolute;inset:0;z-index:9;width:100%;height:100%;border:0;padding:0;background:#05070bc9;backdrop-filter:blur(2px)}
+  .tp{position:absolute;z-index:10;top:0;bottom:0;left:0;width:min(86vw,340px);min-width:0;max-width:none;height:100%;box-shadow:14px 0 35px #0008;transform:translateX(-102%);visibility:hidden;transition:transform .2s ease,visibility .2s ease}
+  .tp.open{display:flex;transform:translateX(0);visibility:visible}
+  .tp.x{display:none}
+  .cp{width:100%;min-width:0}
+  .ct{min-height:44px;padding:0 14px}
+  .body{padding:18px 14px}
+  #ed{font-size:16px;line-height:1.75;min-height:100%;-webkit-user-select:text;user-select:text}
+  #ed img{max-width:100%;height:auto}
+  .fv{font-size:13px}
+  .fv img{max-width:100%;max-height:62vh}
+  .fv iframe{height:62vh}
+  .sb{height:auto;min-height:34px;gap:7px;padding:6px 10px;font-size:9px}
+  .status-node{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .status-sync,.status-separator{display:none}
+}
+@media(max-width:390px){
+  .topbar{gap:6px;padding-inline:7px}
+  .brand{font-size:13px}
+  .archive-toggle{padding-inline:7px;font-size:10px}
+  .mb{padding-inline:6px;font-size:10px}
+  .toolbar>.tool-group:nth-of-type(2) .tb-btn{padding:5px 7px}
+  #bsv{padding-inline:9px}
+  .sb{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.tp{transition:none}}

@@ -12,6 +12,7 @@
 <div class="shell" id="shell">
   <header class="topbar">
     <a class="brand" href="/" aria-label="noodlebin home"><span class="brand-mark">n</span><span>noodlebin</span></a>
+    <button class="archive-toggle" id="btree" type="button" aria-controls="tp" aria-expanded="false">Archive</button>
     <nav class="mbar" aria-label="Main menu">
       <button class="mb" data-m="Edit" type="button">Edit</button>
       <button class="mb" data-m="Tree" type="button">Tree</button>
@@ -25,7 +26,7 @@
 
   <section class="toolbar" aria-label="Editor tools">
     <div class="tool-group">
-      <button class="tb-btn primary" id="bsv" title="Save changes (Ctrl+S)">Save changes</button>
+      <button class="tb-btn primary" id="bsv" title="Save changes immediately (Ctrl+S)">Save now</button>
     </div>
     <span class="tool-divider"></span>
     <div class="tool-group">
@@ -56,6 +57,7 @@
   </div>
 
   <main class="main">
+    <button class="tree-backdrop" id="tree-backdrop" type="button" aria-label="Close archive navigation" hidden></button>
     <aside class="tp" id="tp" aria-label="Archive navigation">
       <div class="sidebar-head"><span>YOUR SPACE</span><span class="sidebar-count" id="tree-count"></span></div>
       <div class="tree" id="tree"></div>
@@ -64,7 +66,7 @@
     <section class="cp" aria-label="Editor">
       <div class="ct"><div class="crumb-icon">▤</div><strong id="tt"></strong><span id="pp"></span></div>
       <div class="body" id="bd">
-        <div id="emp" class="emp"><div class="empty-icon">✳</div><strong>Your archive starts here</strong><p>Create a note, add a folder, or upload a file. Your saved items are available on every device.</p><button class="tb-btn primary" id="bf">Create your first note</button></div>
+        <div id="emp" class="emp"><div class="empty-icon">✳</div><strong>Your archive starts here</strong><p>Create a note, add a folder, or upload a file. Changes auto-save after a short pause.</p><button class="tb-btn primary" id="bf">Create your first note</button></div>
         <div id="ed" contenteditable="true" spellcheck="false" data-ph="Start writing… Use the toolbar or right-click for more options." hidden></div>
         <div id="fv" class="fv" hidden></div>
       </div>

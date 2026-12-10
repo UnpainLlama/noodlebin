@@ -1,5 +1,6 @@
-// noodlebin UI. All edits stay in memory until [save] (or Ctrl+S): one save = one commit to the data repo.
+// noodlebin UI. Mutations auto-save after a short pause; Save and Ctrl+S save immediately.
 import { api } from './api.js';
+import { createSaveScheduler } from './save-policy.js';
 import { pickFiles, prepare } from './upload.js';
 import { renderFile, clean, imageDownloadDetails } from './viewers.js';
 
@@ -12,6 +13,7 @@ const UI_KEY = 'noodlebin.ui';
 let S = { nodes: [], rev: '' };   // nodes: {id,p,k,t,s,c,u,i,d, m,z,f,x (files)}; array order = sibling order
 let M = new Map();                // id -> node
 let loaded = false, dirty = false, saving = false;
+const autoSave = createSaveScheduler(() => save('auto'), 1400);
 const B = {};                     // note bodies fetched or edited this session
 const X = {};                     // search text cache: id -> {u, t}
 const dirtyBodies = new Set();    // note ids whose body must be written on save
@@ -22,6 +24,24 @@ let open = new Set();
 try { const u = JSON.parse(localStorage.getItem(UI_KEY) || '{}'); open = new Set(u.open || []); sel = u.sel || null; } catch { /* first run */ }
 const keep = () => { try { localStorage.setItem(UI_KEY, JSON.stringify({ open: [...open], sel })); } catch { /* private mode */ } };
 
+function mobileLayout() { return window.matchMedia('(max-width: 620px)').matches; }
+function setTreeOpen(opened) {
+  const tree = $('#tp'), backdrop = $('#tree-backdrop'), button = $('#btree');
+  tree.classList.toggle('open', opened);
+  backdrop.hidden = !opened;
+  button.setAttribute('aria-expanded', String(opened));
+}
+function toggleTree() {
+  if (mobileLayout()) setTreeOpen(!$('#tp').classList.contains('open'));
+  else $('#tp').classList.toggle('x');
+}
+function closeTreeOnMobile() { if (mobileLayout()) setTreeOpen(false); }
+function syncTreeLayout() {
+  $('#tp').classList.remove('open', 'x');
+  $('#tree-backdrop').hidden = true;
+  $('#btree').setAttribute('aria-expanded', 'false');
+}
+
 // ---- helpers ----
 const by = (id) => M.get(id);
 const iso = () => new Date().toISOString();
@@ -31,7 +51,12 @@ function h(t, c, x) { const e = document.createElement(t); if (c) e.className = 
 function msg(m, s) { $('#st').textContent = m; $('#st').className = s === 'err' ? 'err' : ''; $('#dot').className = 'status-indicator ' + (s || ''); }
 const fail = (e) => msg((e && e.message) || 'error', 'err');
 const idleMsg = () => (dirty ? msg('unsaved changes', 'busy') : msg('ready', 'ok'));
-function markDirty() { dirty = true; $('#bsv').classList.add('dirty'); msg('unsaved changes', 'busy'); }
+function markDirty() {
+  dirty = true;
+  $('#bsv').classList.add('dirty');
+  msg('unsaved · auto-save shortly', 'busy');
+  if (loaded) autoSave.schedule();
+}
 const txt = (x) => new DOMParser().parseFromString(x || '', 'text/html').body.textContent;
 const ser = () => '{"v":1,"nodes":[\n' + S.nodes.map((n) => JSON.stringify(n)).join(',\n') + '\n]}\n'; // one node per line = readable git diffs
 
@@ -92,7 +117,7 @@ function show() {
   if (isNote) loadBody(n);
 }
 
-function pick(id) { commitEditor(); sel = id; keep(); show(); render(); }
+function pick(id) { commitEditor(); sel = id; keep(); show(); render(); closeTreeOnMobile(); }
 
 // ---- search ----
 const fon = () => $('#fm').value || $('#fy').value.trim() || $('#fw').value;
@@ -315,9 +340,10 @@ function lock(on) {
   $('#shell').classList.toggle('sv', on);
   if (!ed.hidden && shownId) ed.contentEditable = on ? 'false' : 'true';
 }
-async function save() {
+async function save(source = 'manual') {
   if (saving) return;
   commitEditor();
+  autoSave.cancel();
   if (!loaded) return msg('archive not loaded. Reload the page before saving.', 'err');
   if (!dirty) return msg('nothing to save');
   const put = [];
@@ -327,11 +353,11 @@ async function save() {
     put.push({ path: `notes/${id}.html`, content: B[id] });
   }
   const blobs = [...pending].filter(([id]) => by(id)).map(([, p]) => ({ path: p.path, sha: p.sha }));
-  saving = true; lock(true); msg('saving...', 'busy');
+  saving = true; lock(true); msg(source === 'auto' ? 'auto-saving…' : 'saving…', 'busy');
   try {
     const r = await api.save({ rev: S.rev, index: ser(), put, blobs, del: [...gone] });
     S.rev = r.rev; dirtyBodies.clear(); pending.clear(); gone.clear(); dirty = false;
-    $('#bsv').classList.remove('dirty'); msg('saved ' + new Date().toTimeString().slice(0, 8), 'ok');
+    $('#bsv').classList.remove('dirty'); msg((source === 'auto' ? 'auto-saved ' : 'saved ') + new Date().toTimeString().slice(0, 8), 'ok');
   } catch (e) { fail(e); } finally { saving = false; lock(false); show2(); }
 }
 function show2() { const n = liveSel(); if (n && n.k === 'file') renderFile(fv, n, pending.has(n.id)); } // file may no longer be "pending"
@@ -341,7 +367,9 @@ function ex(c, v) {
   if (ed.hidden) return msg('select a note first');
   const s = getSelection();
   if (!s.rangeCount || !ed.contains(s.anchorNode)) { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
-  document.execCommand(c, false, v); markDirty();
+  const before = ed.innerHTML;
+  document.execCommand(c, false, v);
+  if (ed.innerHTML !== before) markDirty();
 }
 function img(f) {
   const r = new FileReader();
@@ -456,15 +484,30 @@ addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.ret
 const MB = {
   Edit: () => [{ l: 'Save', k: 'Ctrl+S', f: save }, '-', { l: 'Undo', f: () => ex('undo') }, { l: 'Redo', f: () => ex('redo') }, '-', { l: 'Insert', s: INS }, { l: 'Format', s: FMT }, { l: 'Lists', s: LST }],
   View: () => [
-    { l: 'Show / hide tree', f: () => $('#tp').classList.toggle('x') },
+    { l: 'Show / hide tree', f: toggleTree },
     { l: trash ? 'Show tree' : 'Trash', f: () => { trash = !trash; render(); } },
     { l: 'Empty trash...', f: emptyTrash }, '-',
-    { l: 'Sign out', f: async () => { try { await api.logout(); } catch { /* redirected anyway */ } location.href = '/login'; } },
+    { l: 'Sign out', f: async () => {
+      commitEditor();
+      if (dirty) await save('sign-out');
+      if (dirty) return msg('sign-out cancelled: save failed. Retry Save.', 'err');
+      try { await api.logout(); } catch (e) { return fail(e); }
+      location.href = '/login';
+    } },
   ],
   Tree: () => { const n = liveSel(); return (n ? nodeMenu(n) : NEW).concat(['-', { l: 'Expand all', f: () => { S.nodes.forEach((n2) => open.add(n2.id)); keep(); render(); } }, { l: 'Collapse all', f: () => { open.clear(); keep(); render(); } }]); },
   Search: () => [{ l: 'Find in archive', k: 'Ctrl+F', f: () => $('#q').focus() }, { l: 'Date filters...', f: () => fl(1) }],
-  Help: () => [{ l: 'Ctrl+S saves. Nothing is stored until you save', f: nop }, { l: 'Right-click the tree or a page for menus', f: nop }, { l: 'F2 renames the selected node', f: nop }, { l: 'Ctrl+F searches the archive', f: nop }],
+  Help: () => [
+    { l: 'Edits auto-save after a short pause', f: nop },
+    { l: 'Save or Ctrl+S saves immediately', f: () => save('manual') },
+    { l: 'Search, navigation and downloads do not save', f: nop },
+    { l: 'Sign out saves pending edits first', f: nop },
+    { l: 'Right-click or long-press for page and tree actions', f: nop },
+    { l: 'F2 renames the selected node; Ctrl+F searches', f: nop },
+  ],
 };
+$('#btree').onclick = toggleTree;
+$('#tree-backdrop').onclick = () => setTreeOpen(false);
 document.querySelectorAll('.mb').forEach((b) => {
   b.tabIndex = 0; b.setAttribute('role', 'menuitem');
   const o = (kb) => { const r = b.getBoundingClientRect(); menu(MB[b.dataset.m](), r.left, r.bottom, kb); };
@@ -472,7 +515,7 @@ document.querySelectorAll('.mb').forEach((b) => {
   b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); o(true); } };
 });
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => ex(b.dataset.c); });
-$('#bsv').onclick = save;
+$('#bsv').onclick = () => save('manual');
 $('#bn').onclick = () => add(liveSel() ? liveSel().p : null);
 $('#bs').onclick = () => { const n = liveSel(); add(n && n.k !== 'file' ? n.id : n ? n.p : null); };
 $('#bu').onclick = () => uploadTo(liveSel());
@@ -510,8 +553,10 @@ async function init() {
     const { rev, data } = await api.index();
     S.rev = rev; S.nodes = Array.isArray(data.nodes) ? data.nodes : [];
     M = new Map(S.nodes.map((n) => [n.id, n])); loaded = true; msg('ready', 'ok');
+    if (dirty) autoSave.schedule();
   } catch (e) { fail(e); }
   if (!liveSel()) sel = (S.nodes.find((n) => !n.d) || {}).id || null;
   show(); render();
 }
+addEventListener('resize', () => { closeM(); syncTreeLayout(); });
 init();
