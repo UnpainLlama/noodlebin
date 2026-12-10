@@ -58,7 +58,7 @@ function markDirty() {
   if (loaded) autoSave.schedule();
 }
 const txt = (x) => new DOMParser().parseFromString(x || '', 'text/html').body.textContent;
-const ser = () => '{"v":1,"nodes":[\n' + S.nodes.map((n) => JSON.stringify(n)).join(',\n') + '\n]}\n'; // one node per line = readable git diffs
+const ser = () => '{"v":1,"nodes":[\n' + S.nodes.map((n) => JSON.stringify(n)).join(',\n') + '\n]}\n'; // stable one-node-per-line archive index
 
 function groupBy(all) {
   const m = new Map();
@@ -311,12 +311,12 @@ async function askDel(n) {
 }
 async function askPurge(n) {
   const c = subtree(n).length - 1;
-  if (await confirmBox(`Purge "${n.t}"?`, (c ? `This also purges ${c} child node${c > 1 ? 's' : ''}. ` : '') + 'It is removed from the archive on the next save. Older copies stay in the data repo\u2019s git history.', 'Purge')) purge(n);
+  if (await confirmBox(`Purge "${n.t}"?`, (c ? `This also purges ${c} child node${c > 1 ? 's' : ''}. ` : '') + 'It is permanently removed from R2 when the archive auto-saves.', 'Purge')) purge(n);
 }
 async function emptyTrash() {
   const roots = S.nodes.filter((n) => n.d && !(by(n.p) && by(n.p).d === n.d));
   if (!roots.length) return msg('trash is empty');
-  if (await confirmBox('Empty trash?', `Purges ${roots.length} item${roots.length > 1 ? 's' : ''} on the next save. Older copies stay in git history.`, 'Purge all')) roots.forEach((r) => by(r.id) && purge(r));
+  if (await confirmBox('Empty trash?', `Permanently removes ${roots.length} item${roots.length > 1 ? 's' : ''} from R2 when the archive auto-saves.`, 'Purge all')) roots.forEach((r) => by(r.id) && purge(r));
 }
 
 async function addFiles(list, parent) {
@@ -451,8 +451,8 @@ function ctx(t, x, y) {
   if (t.closest('#bd') && !ed.hidden) {
     const a = t.closest('a'), im = t.closest('img'), td = t.closest('td'), s = getSelection(), hasSel = s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode);
     let it = [];
-    if (a) it = [{ l: 'Open link', f: () => window.open(a.href, '_blank', 'noopener') }, { l: 'Copy link', f: () => navigator.clipboard.writeText(a.href).catch(nop) }, { l: 'Edit link', f: () => { selNode(a); ask('link url, then Enter', (u) => { a.href = nu(u); markDirty(); }); } }, { l: 'Remove link', f: () => { selNode(a); ex('unlink'); } }, '-'];
-    else if (im) it = [{ l: 'Download image', f: () => downloadImage(im) }, { l: 'Alt text...', f: () => ask('alt text, then Enter', (v) => { im.alt = v; markDirty(); }) }, { l: 'Remove image', f: () => { im.remove(); markDirty(); } }, '-'];
+    if (a) it = [{ l: 'Open link', f: () => window.open(a.href, '_blank', 'noopener') }, { l: 'Copy link', f: () => navigator.clipboard.writeText(a.href).catch(nop) }, { l: 'Edit link', f: () => { selNode(a); ask('link url, then Enter', (u) => { const next = nu(u); if (a.getAttribute('href') !== next) { a.setAttribute('href', next); markDirty(); } }); } }, { l: 'Remove link', f: () => { selNode(a); ex('unlink'); } }, '-'];
+    else if (im) it = [{ l: 'Download image', f: () => downloadImage(im) }, { l: 'Alt text...', f: () => ask('alt text, then Enter', (v) => { if (im.alt !== v) { im.alt = v; markDirty(); } }) }, { l: 'Remove image', f: () => { im.remove(); markDirty(); } }, '-'];
     else if (td) it = [{ l: 'Add row below', f: () => { const rw = td.parentNode, nr = rw.cloneNode(true); [...nr.cells].forEach((c) => { c.innerHTML = '<br>'; }); rw.after(nr); markDirty(); } }, { l: 'Delete row', f: () => { const tb = td.closest('table'); (tb.rows.length > 1 ? td.parentNode : tb).remove(); markDirty(); } }, { l: 'Delete table', f: () => { td.closest('table').remove(); markDirty(); } }, '-'];
     menu(it.concat(hasSel ? CMS : CMB), x, y); return true;
   }
@@ -466,6 +466,7 @@ document.addEventListener('mousedown', (e) => { if (e.target.closest('.menu')) e
 const mitems = (m) => [...m.children].filter((c) => c.classList.contains('mi'));
 document.addEventListener('keydown', (e) => {
   const k = e.key, m = document.querySelector('.menu.root');
+  if (k === 'Escape' && mobileLayout() && $('#tp').classList.contains('open')) { setTreeOpen(false); return; }
   if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 's') { e.preventDefault(); save(); return; }
   if (saving) { e.preventDefault(); return; }
   if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'f') { e.preventDefault(); $('#q').focus(); $('#q').select(); return; }
