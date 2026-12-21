@@ -1,4 +1,4 @@
-// Cloudflare R2 is the only runtime data store. GitHub is not used by app requests.
+// Cloudflare R2 stores note bodies and file bytes. D1, when provisioned, stores metadata only.
 import { HttpError } from './http.js';
 
 const EMPTY_INDEX = '{"v":1,"nodes":[\n\n]}\n';
@@ -12,7 +12,23 @@ function bucket(env) {
   return b;
 }
 
+export async function assertMetadataReadable(env) {
+  if (!env.DB) return;
+  try {
+    const row = await env.DB.prepare('SELECT lock_token, lock_expires FROM archive_state WHERE id = 1').first();
+    if (!row) throw new Error('D1 archive_state row is missing');
+    if (row.lock_token && Number(row.lock_expires) > Date.now()) {
+      throw new HttpError(409, 'Another save is in progress. Retry the object read in a moment.');
+    }
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    console.error('D1 read barrier failed', error);
+    throw new HttpError(503, 'D1 metadata storage is unavailable. Verify the DB binding and apply the metadata migrations.');
+  }
+}
+
 export async function readRaw(env, path) {
+  if (path.startsWith('notes/') || path.startsWith('files/')) await assertMetadataReadable(env);
   return bucket(env).get(path);
 }
 
@@ -70,8 +86,7 @@ async function releaseLock(b, lock) {
   } catch { /* An expired lock is harmless and can be reclaimed on the next save. */ }
 }
 
-// Write objects first and publish index.json last. A short R2 lock serializes writes
-// so two simultaneous saves cannot overwrite note bodies before one loses the index race.
+// The legacy R2-only save path remains unchanged. D1-backed saves live in d1.js.
 export async function commit(env, { expectedRev, put = [], blobs = [], del = [] }) {
   const b = bucket(env);
   const indexPut = put.find((f) => f.path === 'index.json');
