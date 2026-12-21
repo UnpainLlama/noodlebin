@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "nodes": [
+    {
+      "id": "folder0001",
+      "p": null,
+      "k": "folder",
+      "t": "Archive",
+      "s": 1,
+      "c": "2026-12-21T10:00:00.000Z"
+    },
+    {
+      "id": "note0001",
+      "p": "folder0001",
+      "k": "note",
+      "t": "First child",
+      "c": "2026-12-21T10:01:00.000Z",
+      "u": "2026-12-21T10:02:00.000Z"
+    },
+    {
+      "id": "file0001",
+      "p": null,
+      "k": "file",
+      "t": "Photo.jpg",
+      "m": "image/jpeg",
+      "z": 17,
+      "f": "Original Photo.jpg",
+      "x": "jpg",
+      "c": "2026-12-21T10:03:00.000Z"
+    },
+    {
+      "id": "folder0002",
+      "p": "folder0001",
+      "k": "folder",
+      "t": "Nested folder",
+      "d": "2026-12-21T10:04:00.000Z"
+    },
+    {
+      "id": "rootnote1",
+      "p": null,
+      "k": "note",
+      "t": "Root note",
+      "i": "2026-12-21T10:05:00.000Z"
+    },
+    {
+      "id": "note0002",
+      "p": "folder0001",
+      "k": "note",
+      "t": "Second child"
+    }
+  ]
+}

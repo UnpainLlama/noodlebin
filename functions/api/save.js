@@ -1,6 +1,7 @@
-// POST /api/save publishes archive metadata and note/file objects to R2.
+// POST /api/save publishes archive metadata and note/file objects using the configured backend.
 import { guard, json, HttpError } from '../_lib/http.js';
 import { readText, revOf, commit } from '../_lib/store.js';
+import { commitD1 } from '../_lib/d1.js';
 import { NOTE_PATH, FILE_PATH } from '../_lib/files.js';
 
 const MAX_REQUEST = 24 * 1024 * 1024;
@@ -42,6 +43,11 @@ export const onRequestPost = guard(async ({ request, env }) => {
     if (!NOTE_PATH.test(path) && !FILE_PATH.test(path)) throw new HttpError(400, 'bad delete in save');
   }
 
+  if (env.DB) {
+    const result = await commitD1(env, { expectedRev: rev, index: parsed, put, blobs, del });
+    return json({ rev: result.rev });
+  }
+
   const current = (await readText(env, 'index.json')) ?? EMPTY;
   if (await revOf(current) !== rev) {
     throw new HttpError(409, 'This archive was saved from another device. Reload the page to get the latest version before saving.');
@@ -49,7 +55,6 @@ export const onRequestPost = guard(async ({ request, env }) => {
 
   const result = await commit(env, {
     expectedRev: rev,
-    message: 'noodlebin save',
     put: [{ path: 'index.json', content: index }, ...put],
     blobs,
     del,
