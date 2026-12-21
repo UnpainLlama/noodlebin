@@ -43,6 +43,9 @@ class FakeD1 {
     throw new Error('unexpected fake D1 first query: ' + sql);
   }
   async all(sql, values) {
+    if (sql.startsWith('SELECT rev, lock_token, lock_expires FROM archive_state')) {
+      return { success: true, results: [{ ...this.state }] };
+    }
     if (sql.includes('LEFT JOIN nodes')) {
       const sorted = [...this.nodes].sort((a, b) => {
         if (a.p === null && b.p !== null) return -1;
