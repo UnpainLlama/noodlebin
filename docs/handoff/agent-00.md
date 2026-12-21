@@ -14,7 +14,9 @@ The complete diff is the authoritative list. Foundation additions/updates includ
 - `.github/workflows/test.yml`: run existing web test suite for PRs targeting `next` and `main`.
 - `.github/workflows/android.yml`: Android debug and release builds, APK artifact upload and APK byte-size summary.
 - `migrations/0001_init.sql`: metadata-only D1 schema and parent/order index.
-- `wrangler.toml`: D1 binding and distinct preview D1/R2 binding placeholders.
+- `wrangler.toml`: retained existing production R2 binding; D1 and preview bindings are deferred pending real owner-provisioned resource IDs.
+- `docs/api/contract-v1.md`: shared browser/Android API and authentication contract.
+- `docs/deployment/cloudflare-bindings.md`: Cloudflare Pages deployment diagnosis and safe resource provisioning steps.
 - `docs/architecture/node-model.md`: source-verified field semantics, ordering and R2 object mapping.
 - `docs/architecture/foundation.md`: source provenance, security posture, unresolved API boundary and environment setup.
 - `docs/handoff/agent-00.md`: this report.
@@ -23,7 +25,7 @@ The complete diff is the authoritative list. Foundation additions/updates includ
 
 The Prism Gallery application is copied under `android/` without a nested Git repository, build outputs, signing keys or release signing configuration. Its declared Kotlin namespace `com.example.amoledgallery` and existing application ID `com.prismgallery.app` are preserved. GPL-3.0 license and source copyright notices are retained.
 
-The manifest adds network permissions, rejects cleartext traffic and disables Android backup. Legacy backup XML and Android 12+ data-extraction XML explicitly exclude all app-data domains from cloud backup and device-to-device transfer. The release signing configuration and upstream signing certificate claims were removed; CI artifacts are unsigned. WorkManager KTX 2.9.1 is the only new Android dependency. Cloud node metadata and transfer models are defined once; the UI/repository/session/file/upload components remain deliberately minimal stubs until the backend contract is agreed.
+The manifest adds network permissions, rejects cleartext traffic and disables Android backup. Legacy backup XML and Android 12+ data-extraction XML explicitly exclude all app-data domains from cloud backup and device-to-device transfer. The release signing configuration and upstream signing certificate claims were removed; CI artifacts are unsigned. WorkManager KTX 2.9.1 is the only new Android dependency. Cloud node metadata and transfer models are defined once. The shared v1 API/auth contract is now documented in `docs/api/contract-v1.md`; the UI/repository/session/file/upload components remain stubs pending implementation against it.
 
 The D1 schema maps verified node fields and derives `pos` from the order of each parent's entries in the existing index. Note HTML and file bytes remain in private R2.
 
@@ -33,7 +35,7 @@ The D1 schema maps verified node fields and derives `pos` from the order of each
 - Added Android dependency: `androidx.work:work-runtime-ktx:2.9.1`.
 - Networking contract: platform `HttpURLConnection` and `org.json` only.
 - No endpoints, auth token structure, API response fields, upload routes, pagination, or retry semantics were invented.
-- D1 IDs and preview R2 bucket name are explicit owner-supplied placeholders. Do not deploy until replaced with distinct real resources.
+- Production and preview D1 IDs and preview R2 bucket name are not yet configured. Do not deploy D1-backed handlers until the owner supplies distinct real resources.
 - The inspected Noodlebin main tree contains no checked-in `index.json` fixture. The legacy importer rewrites IDs, so it must not be used as the ID-preserving migration path.
 
 ## 5. Commands and test evidence
