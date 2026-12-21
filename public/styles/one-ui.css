@@ -1,0 +1,51 @@
+/* One UI — spacious hierarchy, soft rounded surfaces and AMOLED dark.
+   An independent visual treatment; not affiliated with Samsung. */
+html[data-style="one-ui"][data-mode="dark"] {
+  --bg: #000000; --text: #f7f8fa; --muted: #c3c5ca; --subtle: #a2a5ac;
+  --panel: #111214; --panel-2: #191a1d; --panel-3: #292b30;
+  --line: #34363b; --line-soft: #25272b; --line-strong: #50535a;
+  --accent: #9cc7ff; --accent-strong: #125aa7; --accent-strong-hover: #1b6abe; --on-accent: #ffffff;
+  --success: #80dfae; --warning: #f1d18a; --danger: #ff9d9d; --warning-surface: #302817; --warning-line: #705a32; --danger-line: #684047;
+  --selected-bg: #1d2a3b; --selected-line: #354e6b;
+  --editor-text: #e8e9ed; --editor-heading: #ffffff; --code-bg: #0b0c0e; --code-text: #a6dfb7; --code-accent: #c9b7ff; --link: #afd1ff;
+  --input-bg: #0b0c0e; --focus: #9cc7ff; --focus-wash: rgba(156, 199, 255, .17);
+  --success-wash: rgba(128, 223, 174, .16); --scrim: rgba(0, 0, 0, .76); --overlay-blur: 3px;
+  --menu-bg: #202226; --menu-shadow: 0 18px 48px rgba(0, 0, 0, .62); --dialog-shadow: 0 22px 65px rgba(0, 0, 0, .66);
+  --card-shadow: 0 10px 28px rgba(0, 0, 0, .25); --control-shadow: none;
+  --scrollbar-thumb: #50535a; --selection-bg: #31527c; --selection-text: #fff;
+  --brand-gradient: linear-gradient(145deg, #b6d7ff, #4386d6); --brand-ink: #081b30;
+  --page-backdrop: #000000;
+}
+html[data-style="one-ui"][data-mode="light"] {
+  --bg: #f4f5f7; --text: #16181d; --muted: #535963; --subtle: #656d79;
+  --panel: #ffffff; --panel-2: #f0f1f4; --panel-3: #e4e7ec;
+  --line: #d9dce2; --line-soft: #e7e9ed; --line-strong: #b9c0ca;
+  --accent: #0759b7; --accent-strong: #0759b7; --accent-strong-hover: #064991; --on-accent: #ffffff;
+  --success: #176c4d; --warning: #80520e; --danger: #a52f3a; --warning-surface: #fff4dc; --warning-line: #d8b66f; --danger-line: #d7a2a7;
+  --selected-bg: #e4eefb; --selected-line: #b7cde8;
+  --editor-text: #242832; --editor-heading: #15171c; --code-bg: #eceff4; --code-text: #175a3d; --code-accent: #6345a4; --link: #064f9e;
+  --input-bg: #f8f9fb; --focus: #0759b7; --focus-wash: rgba(7, 89, 183, .14);
+  --success-wash: rgba(23, 108, 77, .12); --scrim: rgba(20, 25, 34, .4); --overlay-blur: 3px;
+  --menu-bg: #ffffff; --menu-shadow: 0 16px 40px rgba(24, 35, 52, .18); --dialog-shadow: 0 20px 55px rgba(24, 35, 52, .2);
+  --card-shadow: 0 8px 26px rgba(30, 44, 64, .06); --control-shadow: none;
+  --scrollbar-thumb: #aab1bd; --selection-bg: #c8dbf3; --selection-text: #16263e;
+  --brand-gradient: linear-gradient(145deg, #c7e1ff, #6e9ed5); --brand-ink: #10243d;
+  --page-backdrop: #f4f5f7;
+}
+html[data-style="one-ui"] .topbar { min-height: 62px; height: 62px; padding-inline: 26px; }
+html[data-style="one-ui"] .toolbar { padding: 12px 24px; }
+html[data-style="one-ui"] .tb-btn,
+html[data-style="one-ui"] .archive-toggle { border-radius: 999px; min-height: 38px; padding-inline: 15px; }
+html[data-style="one-ui"] .tn { min-height: 40px; border-radius: 14px; padding-inline: 12px; }
+html[data-style="one-ui"] .tp { border-right-width: 0; }
+html[data-style="one-ui"] .sidebar-head { min-height: 58px; height: 58px; padding-inline: 22px; }
+html[data-style="one-ui"] .ct { min-height: 58px; padding-inline: 28px; }
+html[data-style="one-ui"] .ct strong { font-size: 15px; }
+html[data-style="one-ui"] .dlg { border-radius: 28px; padding: 24px; }
+html[data-style="one-ui"] .login { border-radius: 26px; padding: 32px; }
+html[data-style="one-ui"] .emp { padding: 32px; }
+@media(max-width:620px) {
+  html[data-style="one-ui"] .topbar { padding-inline: 9px; }
+  html[data-style="one-ui"] .toolbar { padding: 9px; }
+  html[data-style="one-ui"] .ct { padding-inline: 14px; }
+}
