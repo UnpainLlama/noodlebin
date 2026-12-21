@@ -4,10 +4,13 @@ import android.content.Context
 import androidx.work.WorkManager
 
 /**
- * WorkManager-backed upload scheduling entry point.
+ * WorkManager-backed queue for Noodlebin API v1 file transfers.
  *
- * Queue semantics and worker payloads are intentionally not guessed before the upload API contract
- * is defined. WorkManager is the only added Android dependency for this integration.
+ * Upload flow: POST /api/blob with base64 file content to obtain an opaque staging ID, then include
+ * that ID in POST /api/save under blobs[].sha. Preserve the ID for retries; re-stage if it expires.
+ * Store queue metadata locally, never passwords or plaintext session cookies.
+ *
+ * See docs/api/contract-v1.md for size limits, fixed Content-Length and revision conflict behavior.
  */
 @Suppress("unused")
 class UploadQueue(context: Context) {
