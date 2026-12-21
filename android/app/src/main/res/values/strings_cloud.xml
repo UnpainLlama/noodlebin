@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_settings_title">Noodlebin cloud</string>
+    <string name="cloud_settings_help">Use your Noodlebin HTTPS origin. Your signed session cookie is encrypted on this device and is never shared with a browser.</string>
+    <string name="cloud_origin_label">HTTPS origin</string>
+    <string name="cloud_origin_hint">https://archive.example.com</string>
+    <string name="cloud_save_origin">Save server</string>
+    <string name="cloud_password_label">Archive password</string>
+    <string name="cloud_sign_in">Sign in</string>
+    <string name="cloud_sign_out">Sign out</string>
+    <string name="cloud_session_active">Signed in. The session expires after 14 days.</string>
+    <string name="cloud_session_required">Sign in to access your cloud archive.</string>
+    <string name="cloud_network_available">Network: available</string>
+    <string name="cloud_network_unavailable">Network: unavailable</string>
+    <string name="cloud_network_unknown">Network: unknown</string>
+    <string name="cloud_working">Working…</string>
+    <string name="cloud_error_prefix">Cloud error:</string>
+    <string name="cloud_offline_cache_notice">Showing the last cached archive metadata while offline.</string>
+    <string name="cloud_notes_title">Cloud notes</string>
+    <string name="cloud_notes_sign_in">Sign in to read and edit note bodies. Cached archive metadata remains available offline.</string>
+    <string name="cloud_notes_empty">No notes are available in this archive.</string>
+    <string name="cloud_refresh">Refresh</string>
+    <string name="cloud_notes_offline">Cached archive metadata</string>
+    <string name="cloud_back_to_notes">Back to notes</string>
+    <string name="cloud_note_loading">Loading note…</string>
+    <string name="cloud_note_html_label">Note HTML</string>
+    <string name="cloud_note_preview_label">Text preview</string>
+    <string name="cloud_save_note">Save note</string>
+    <string name="cloud_conflict_title">Archive conflict</string>
+    <string name="cloud_conflict_body">The server changed after this note was loaded. The stale save was not retried.</string>
+    <string name="cloud_draft_retained">Your local draft is retained below. Compare it with the server version before reconciling.</string>
+    <string name="cloud_server_version">Latest server version</string>
+    <string name="cloud_dismiss_conflict">Dismiss conflict notice</string>
+</resources>

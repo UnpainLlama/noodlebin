@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_settings_title">Noodlebin-Cloud</string>
+    <string name="cloud_settings_help">Verwende den HTTPS-Ursprung deines Noodlebin-Servers. Das signierte Sitzungscookie wird auf diesem Gerät verschlüsselt und nicht an einen Browser weitergegeben.</string>
+    <string name="cloud_origin_label">HTTPS-Ursprung</string>
+    <string name="cloud_origin_hint">https://archiv.beispiel.de</string>
+    <string name="cloud_save_origin">Server speichern</string>
+    <string name="cloud_password_label">Archivpasswort</string>
+    <string name="cloud_sign_in">Anmelden</string>
+    <string name="cloud_sign_out">Abmelden</string>
+    <string name="cloud_session_active">Angemeldet. Die Sitzung läuft nach 14 Tagen ab.</string>
+    <string name="cloud_session_required">Melde dich an, um auf dein Cloud-Archiv zuzugreifen.</string>
+    <string name="cloud_network_available">Netzwerk: verfügbar</string>
+    <string name="cloud_network_unavailable">Netzwerk: nicht verfügbar</string>
+    <string name="cloud_network_unknown">Netzwerk: unbekannt</string>
+    <string name="cloud_working">Wird ausgeführt…</string>
+    <string name="cloud_error_prefix">Cloud-Fehler:</string>
+    <string name="cloud_offline_cache_notice">Die zuletzt zwischengespeicherten Archivdaten werden offline angezeigt.</string>
+    <string name="cloud_notes_title">Cloud-Notizen</string>
+    <string name="cloud_notes_sign_in">Melde dich an, um Notiztexte zu lesen und zu bearbeiten. Zwischengespeicherte Archivmetadaten bleiben offline verfügbar.</string>
+    <string name="cloud_notes_empty">In diesem Archiv sind keine Notizen vorhanden.</string>
+    <string name="cloud_refresh">Aktualisieren</string>
+    <string name="cloud_notes_offline">Zwischengespeicherte Archivmetadaten</string>
+    <string name="cloud_back_to_notes">Zurück zu den Notizen</string>
+    <string name="cloud_note_loading">Notiz wird geladen…</string>
+    <string name="cloud_note_html_label">Notiz-HTML</string>
+    <string name="cloud_note_preview_label">Textvorschau</string>
+    <string name="cloud_save_note">Notiz speichern</string>
+    <string name="cloud_conflict_title">Archivkonflikt</string>
+    <string name="cloud_conflict_body">Der Server wurde geändert, seit diese Notiz geladen wurde. Der veraltete Speicherversuch wurde nicht wiederholt.</string>
+    <string name="cloud_draft_retained">Dein lokaler Entwurf bleibt erhalten. Vergleiche ihn vor dem Abgleich mit der Serverversion.</string>
+    <string name="cloud_server_version">Aktuelle Serverversion</string>
+    <string name="cloud_dismiss_conflict">Konflikthinweis schließen</string>
+</resources>
