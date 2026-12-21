@@ -41,8 +41,8 @@ The D1 schema maps verified node fields and derives `pos` from the order of each
 | Check | Command / evidence | Result |
 |---|---|---|
 | Baseline web tests | `npm test` | Not run: local clone failed before repository files could be obtained because the environment could not resolve `github.com`. |
-| Post-change web tests | `npm test` | Not run locally for the same reason. |
-| Android debug/release build | `cd android && ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease` | Not run locally; no local Android SDK/build evidence was established. |
+| Post-change web tests | GitHub Actions `R2 storage tests` [run 50776574988](https://github.com/UnpainLlama/noodlebin/actions/runs/50776574988) | **PASS** — `npm ci` and `npm test` completed successfully on the PR head. |
+| Android debug/release build | GitHub Actions `Android builds` [run 50776574998](https://github.com/UnpainLlama/noodlebin/actions/runs/50776574998) | In progress at handoff update. First attempt failed during SDK setup (`tools` package removed upstream); action was updated from v3 to v4 and retry reached Gradle. |
 | GitHub Actions | `web-tests` and `android-build` workflows | Pending actual PR-triggered results. Do not treat workflow definitions as passing evidence. |
 
 Exact failed baseline retrieval command:
@@ -74,4 +74,4 @@ No secrets, `.dev.vars`, keystores, signing configs, local databases, APKs or pr
 
 ## 9. Pull request
 
-To be populated after the dedicated branch is pushed and the pull request is created. No merge is performed by Agent 00.
+Draft PR: [#2 — Agent 00: establish Android integration foundation](https://github.com/UnpainLlama/noodlebin/pull/2), from `agent-00-foundation` into `next`. The PR remains open and unmerged. No merge is performed by Agent 00.
