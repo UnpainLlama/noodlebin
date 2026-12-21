@@ -56,7 +56,15 @@ MP4 and WebM were not added to the inline allowlist. Browser video seeking was n
 
 - Source files and the six mandatory contract/architecture/runtime paths were read from `next`; no production data was accessed.
 - The checked-in `npm test` script runs syntax checks for three browser scripts and `node --test tests/*.test.js`. Existing tests cover image-download helpers, R2 store behavior and save policy, but not this route.
-- This GitHub-only editing environment did not provide a repository checkout, Wrangler runtime or a bound R2 instance. Consequently, `npm ci`, `npm test`, Workers runtime tests and real byte-stream/media-seeking tests were not run here. Do not treat the expected matrix above as executed integration evidence.
+- A temporary harness in `/tmp/agent02-range-test` exercised the current route and helper logic with a synthetic 10-byte object and a mock R2 `head()`/`get()` binding. Exact commands:
+  ```sh
+  cd /tmp/agent02-range-test
+  node --check functions/_lib/files.js
+  node --check 'functions/api/files/[name].js'
+  node --test test.mjs
+  ```
+- Result: both syntax checks passed; `node --test test.mjs` passed **6/6** tests covering full GET, start/end/open-ended/suffix/full-object 206 ranges, byte-for-byte bodies, malformed/unsupported/multi/unsatisfiable 416 responses, range headers, MIME/disposition, `dl=1`, `If-Range`, and rejecting malformed ranges before R2 `get()`.
+- The temporary harness is not committed and mocks the R2 binding; it does not prove Cloudflare runtime behavior. This GitHub-only editing environment did not provide a full repository checkout, Wrangler runtime or bound R2 instance, so `npm ci`, the repository `npm test` suite and real Workers/R2 stream or browser media-seeking tests were not run. Do not treat mock results as deployed R2 integration evidence.
 - Agent 10 should add synthetic route tests for full GET; start/end, open-ended and suffix ranges; a range spanning the full object; malformed/unsupported/multiple/unsatisfiable ranges; empty objects; R2 error 10039; missing objects/binding; and byte-for-byte response body checks.
 - Also assert `Content-Length`, `Content-Range`, `Accept-Ranges`, ETag, disposition, MIME, `dl=1`, and security/cache headers on the appropriate status paths.
 - `If-Range` currently suppresses Range processing and returns a full 200 response, following Cloudflare's conservative example. Validator-aware conditional range handling is intentionally deferred rather than partially implemented.
@@ -80,7 +88,7 @@ Agent 01 owns `functions/_lib/store.js`, staging writes/deletes and resource con
 
 ## 8. Data and deployment impact
 
-Only source text and a synthetic 10-byte response matrix were used for design review. No production R2 binding, archive object, private file, deployment or data migration was accessed or changed. No credentials or secrets were requested, displayed, logged or committed.
+Only source text and a synthetic 10-byte object in a local mock R2 harness were used. No production R2 binding, archive object, private file, deployment or data migration was accessed or changed. No credentials or secrets were requested, displayed, logged or committed.
 
 ## 9. Pull request
 
