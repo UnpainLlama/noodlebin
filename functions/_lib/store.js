@@ -12,7 +12,7 @@ function bucket(env) {
   return b;
 }
 
-async function assertMetadataReadable(env) {
+export async function assertMetadataReadable(env) {
   if (!env.DB) return;
   try {
     const row = await env.DB.prepare('SELECT lock_token, lock_expires FROM archive_state WHERE id = 1').first();
