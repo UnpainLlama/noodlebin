@@ -20,7 +20,7 @@ The only added Android dependency is WorkManager KTX 2.9.1. HTTP transport and J
 Android manifest posture:
 - `INTERNET` and `ACCESS_NETWORK_STATE` permissions are present for cloud features.
 - `android:usesCleartextTraffic="false"` rejects cleartext HTTP.
-- `android:allowBackup="false"` disables Android app backup/restore for app data, including any future locally persisted session material. Do not persist session credentials in plaintext or export them through another mechanism.
+- `android:allowBackup="false"` disables Android Auto Backup. `@xml/backup_rules` excludes all app data on older Android versions; `@xml/data_extraction_rules` excludes all app data from both cloud backup and device-to-device transfer on Android 12+. `android:usesCleartextTraffic="false"` is independent of this backup posture. Do not persist session credentials in plaintext or export them through another mechanism.
 
 No release signing configuration, keystore, or keystore properties were imported.
 
