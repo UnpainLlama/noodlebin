@@ -64,6 +64,7 @@ The module safely catches localStorage read/write failures; theme application st
 | Eight style/mode definitions | **PASS** | Static audit found all four styles with both `light` and `dark` root selectors. |
 | Theme stylesheet wiring | **PASS** | All four sheets are imported at the top of `public/app.css`. |
 | CSS structural checks | **PASS** | Balanced braces and comment delimiters in the main stylesheet and all four theme sheets; imports precede rules. |
+| Legacy default semantic fallbacks | **PASS (static)** | Added 33 `:root` fallback tokens using the original palette: selected tree colors, save/dirty and status colors, links, code blocks, menu/dialog surfaces, focus and selection colors. Theme login-button accent styling now applies only when both theme root attributes are initialized. |
 | Palette contrast | **PASS (token-level)** | All eight combinations meet 4.5:1 for the audited text, muted/subtle text, accent/link, status colors and white primary-button text against the page and panel bases. Lowest measured ratio: **4.79:1**. This is a token calculation, not a browser pixel audit. |
 | Keyboard-focus and reduced-motion hooks | **PASS (static)** | Shared `:focus-visible` treatment, an explicit `.mi:focus-visible` menu-item ring and `prefers-reduced-motion: reduce` overrides are present. |
 | Responsive breakpoints | **PASS (static)** | Existing 800px, 620px and 390px breakpoints remain in `app.css`; theme-specific phone adjustments are scoped to the same existing layout. |
