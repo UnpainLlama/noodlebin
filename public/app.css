@@ -1,5 +1,52 @@
+@import url("/styles/liquid-glass.css");
+@import url("/styles/one-ui.css");
+@import url("/styles/hyperos.css");
+@import url("/styles/gemini.css");
+
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#101216;--panel:#171a20;--panel-2:#1d2129;--panel-3:#242a34;--line:#2b303a;--line-soft:#222731;--text:#e6e9ef;--muted:#9299a7;--subtle:#697180;--accent:#a78bfa;--accent-strong:#8b6cf0;--green:#70d6a5;--red:#f08080;--yellow:#e8c879;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+
+/* Legacy semantic-token fallbacks.
+   These keep the pre-theme pages visually compatible until data-style and
+   data-mode are initialized by the application integration. Theme-specific
+   html[data-style][data-mode] declarations have higher specificity and
+   override these defaults when the picker is active. */
+:root {
+  --success: var(--green);
+  --warning: var(--yellow);
+  --danger: var(--red);
+  --warning-surface: #3b2d1b;
+  --warning-line: #856331;
+  --danger-line: #684044;
+  --selected-bg: #2b263b;
+  --selected-line: #44395e;
+  --editor-text: #d8dce5;
+  --editor-heading: #f1f2f7;
+  --code-bg: #0c0f14;
+  --code-text: #a8d8b8;
+  --code-accent: #c5b4ff;
+  --link: #b8a3ff;
+  --input-bg: #11141a;
+  --focus: var(--accent);
+  --focus-wash: #a78bfa1c;
+  --success-wash: #70d6a51a;
+  --scrim: #050609b8;
+  --overlay-blur: 4px;
+  --menu-bg: #20242c;
+  --menu-shadow: 0 14px 40px #0008;
+  --dialog-shadow: 0 20px 60px #0009;
+  --card-shadow: none;
+  --control-shadow: none;
+  --scrollbar-thumb: #343b48;
+  --selection-bg: #55428c;
+  --selection-text: #fff;
+  --brand-gradient: linear-gradient(145deg, #b69cff, #8061df);
+  --brand-ink: #171321;
+  --line-strong: #414958;
+  --accent-strong-hover: #9b80f6;
+  --on-accent: #fff;
+}
+
 html,body{width:100%;height:100%;min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);overflow:hidden}
 body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 [hidden]{display:none!important}
@@ -165,3 +212,134 @@ button{color:inherit}
   .sb{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.tp{transition:none}}
+
+
+/* -------------------------------------------------------------------------
+   Noodlebin theme compatibility layer
+   Theme values are supplied by public/styles/{style}.css. Keep app markup
+   and component class names stable: themes only skin the existing interface.
+   ------------------------------------------------------------------------- */
+html[data-style][data-mode] { color-scheme: light dark; }
+html[data-style][data-mode="light"] { color-scheme: light; }
+html[data-style][data-mode="dark"] { color-scheme: dark; }
+html, body { background: var(--bg); color: var(--text); }
+body { background-image: var(--page-backdrop, none); background-attachment: fixed; }
+.shell { background: transparent; color: var(--text); }
+.topbar, .ct { background: var(--panel); border-color: var(--line); }
+.toolbar, .sb { background: var(--panel); border-color: var(--line); }
+.flt, .tp { background: var(--panel-2); border-color: var(--line); }
+.sidebar-head, .sidebar-foot { border-color: var(--line-soft); }
+.sidebar-head, .sidebar-count, .sidebar-foot { color: var(--muted); }
+.brand { color: var(--text); }
+.brand-mark { background: var(--brand-gradient, linear-gradient(145deg, var(--accent), var(--accent-strong))); color: var(--brand-ink, #fff); }
+.mb { color: var(--muted); }
+.mb:hover, .mb:focus-visible { background: var(--panel-3); color: var(--text); }
+.tb-btn, .archive-toggle {
+  color: var(--text);
+  background: var(--panel-2);
+  border-color: var(--line);
+  box-shadow: var(--control-shadow, none);
+}
+.tb-btn:hover, .archive-toggle:hover { background: var(--panel-3); border-color: var(--line-strong, var(--line)); color: var(--text); }
+.tb-btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent, #fff); }
+.tb-btn.primary:hover { background: var(--accent-strong-hover, var(--accent-strong)); border-color: var(--accent-strong-hover, var(--accent-strong)); color: var(--on-accent, #fff); }
+.tb-btn.dirty { color: var(--warning); background: var(--warning-surface); border-color: var(--warning-line); }
+.tb-btn.danger, .tb-btn.dng { color: var(--danger); border-color: var(--danger-line); }
+.tb-btn:disabled { opacity: .58; }
+.tool-divider { background: var(--line); }
+.searchbox, .flt select, .flt input, .login input, .pop input {
+  color: var(--text);
+  background: var(--input-bg, var(--panel));
+  border-color: var(--line);
+}
+.searchbox input, .login input { color: var(--text); }
+.searchbox input::placeholder, .login input::placeholder { color: var(--subtle); opacity: 1; }
+.searchbox:focus-within, .login input:focus, .pop input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-wash, color-mix(in srgb, var(--accent) 18%, transparent));
+}
+.clear-search { color: var(--muted); }
+.flt { color: var(--muted); }
+.flt select, .flt input { accent-color: var(--accent-strong); }
+.tn { color: var(--text); }
+.tn:hover { background: var(--panel-3); }
+.tn.on { color: var(--text); background: var(--selected-bg); border-color: var(--selected-line); }
+.tn.on .lb { color: var(--text); }
+.tg { color: var(--muted); }
+.ic { color: var(--accent); }
+.ic.s { color: var(--warning); }
+.ic.f { color: var(--muted); }
+.tn input { color: var(--text); background: var(--input-bg, var(--panel)); border-color: var(--accent); }
+.cp { background: transparent; }
+.ct strong { color: var(--text); }
+.ct span { color: var(--muted); }
+.crumb-icon { color: var(--accent); background: var(--selected-bg); }
+.body { color: var(--text); }
+#ed { color: var(--editor-text, var(--text)); caret-color: var(--accent); }
+#ed:empty::before { color: var(--subtle); }
+#ed h1, #ed h3 { color: var(--editor-heading, var(--text)); }
+#ed h2 { color: var(--accent); }
+#ed img, #ed td, #ed th, .fv img, .fv iframe { border-color: var(--line); }
+#ed tr:nth-child(odd) td { background: var(--panel-2); }
+#ed pre { color: var(--code-text); background: var(--code-bg); border-color: var(--line); }
+#ed code { color: var(--code-accent); background: var(--code-bg); }
+#ed hr { border-color: var(--line); }
+#ed a, .fv a { color: var(--link); }
+#ed blockquote { margin: 14px 0; padding: 8px 16px; border-left: 3px solid var(--accent); color: var(--muted); background: var(--panel-2); }
+.td { color: var(--muted); }
+.td.on { color: var(--success); }
+.fv { color: var(--muted); }
+.emp { color: var(--muted); }
+.empty-icon { color: var(--accent); background: var(--selected-bg); border-color: var(--selected-line); }
+.emp strong { color: var(--text); }
+.emp p { color: var(--muted); }
+.status-indicator { background: var(--subtle); }
+.status-indicator.ok { background: var(--success); box-shadow: 0 0 0 3px var(--success-wash); }
+.status-indicator.busy { background: var(--warning); }
+.status-indicator.err { background: var(--danger); }
+.sb { color: var(--muted); }
+.status-node b { color: var(--text); }
+.status-sync, .status-separator { color: var(--subtle); }
+#st.err, #lm.err { color: var(--danger); }
+.shell.sv { opacity: .72; }
+.menu, .pop {
+  color: var(--text);
+  background: var(--menu-bg, var(--panel-2));
+  border-color: var(--line);
+  box-shadow: var(--menu-shadow, 0 14px 40px #0005);
+}
+.mi { color: var(--text); }
+.mi:hover, .mi:focus { color: var(--text); background: var(--panel-3); }
+.mi .k { color: var(--muted); }
+.sep { background: var(--line); }
+.pop input { background: var(--input-bg, var(--panel)); }
+.ov { background: var(--scrim, #0009); backdrop-filter: blur(var(--overlay-blur, 4px)); }
+.dlg { color: var(--text); background: var(--panel); border-color: var(--line); box-shadow: var(--dialog-shadow, 0 20px 60px #0005); }
+#dt { color: var(--text); }
+.dlg p { color: var(--muted); }
+.login { color: var(--text); background: var(--panel); border-color: var(--line); box-shadow: var(--card-shadow, none); }
+.login h1 { color: var(--text); }
+.login p, #lm { color: var(--muted); }
+.login label { color: var(--text); }
+.login input { background: var(--input-bg, var(--panel-2)); }
+html[data-style][data-mode] .login .tb-btn { color: var(--on-accent, #fff); background: var(--accent-strong); border-color: var(--accent-strong); }
+html[data-style][data-mode] .login .tb-btn:hover { color: var(--on-accent, #fff); background: var(--accent-strong-hover, var(--accent-strong)); border-color: var(--accent-strong-hover, var(--accent-strong)); }
+.login .tb-btn:focus-visible { outline-offset: 3px; }
+#qf.act { color: var(--accent); border-color: var(--accent); background: var(--selected-bg); }
+::selection { background: var(--selection-bg, var(--accent)); color: var(--selection-text, #fff); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb, var(--line)); background-clip: padding-box; }
+:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+.mi:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+button, input, select, a, [contenteditable="true"], .tn, .mi { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .ov, .topbar, .toolbar, .tp, .dlg, .menu, .pop { backdrop-filter: none !important; }
+}
