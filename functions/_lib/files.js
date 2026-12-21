@@ -6,8 +6,16 @@ export const INLINE = {
   mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac',
 };
 
+// R2 treats malformed and multi-range Range headers as a request for the full
+// object. Only pass a syntactically valid single byte range to its parser.
+export function isSingleByteRange(value) {
+  if (typeof value !== 'string' || value.length > 128) return false;
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(value.trim());
+  return !!match && (match[1] !== '' || match[2] !== '');
+}
+
 // Parse one RFC 9110 byte range against the known representation size.
-// The returned shape is the normalized Cloudflare R2Range form.
+// The returned shape mirrors the normalized offset/length in R2ObjectBody.range.
 export function parseByteRange(value, totalSize) {
   if (
     typeof value !== 'string' ||

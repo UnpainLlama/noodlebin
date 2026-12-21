@@ -1,6 +1,6 @@
 // Session-protected file delivery from Cloudflare R2.
 import { guard, HttpError } from '../../_lib/http.js';
-import { INLINE, downloadName, contentDisposition, parseByteRange } from '../../_lib/files.js';
+import { INLINE, downloadName, contentDisposition, isSingleByteRange, parseByteRange } from '../../_lib/files.js';
 
 function missingFile() {
   throw new HttpError(404, 'not found');
@@ -12,7 +12,7 @@ function rangeNotSatisfiable(size) {
     headers: {
       'accept-ranges': 'bytes',
       'cache-control': 'private, no-store',
-      'content-range': `bytes */${size}`,
+      'content-range': 'bytes */' + size,
       'content-length': '0',
       'content-security-policy': "default-src 'none'; sandbox",
       'x-content-type-options': 'nosniff',
@@ -45,28 +45,29 @@ export const onRequestGet = guard(async ({ request, env, params }) => {
   const query = new URL(request.url).searchParams;
   // Follow Cloudflare's documented conservative behavior: If-Range suppresses
   // the Range request until validator-aware conditional range handling is added.
-  const useRange = request.headers.has('range') && !request.headers.has('if-range');
+  const rangeRequested = request.headers.has('range') && !request.headers.has('if-range');
+  const rangeHeader = request.headers.get('range');
 
   let object;
-  let requestedRange = null;
 
-  if (useRange) {
-    // R2's Headers-based parser returns the full object for malformed and
-    // multi-range headers. Validate a single byte range first, then pass the
-    // normalized R2Range so the object body is streamed from R2, not sliced here.
-    const head = await headObject(bucket, key);
-    if (!head) missingFile();
+  if (rangeRequested) {
+    // R2's Headers-based parser treats malformed and multi-range input as a
+    // full-object read. Reject those forms before passing headers to R2.
+    if (!isSingleByteRange(rangeHeader)) {
+      const head = await headObject(bucket, key);
+      if (!head) missingFile();
+      return rangeNotSatisfiable(head.size);
+    }
 
-    requestedRange = parseByteRange(request.headers.get('range'), head.size);
-    if (!requestedRange) return rangeNotSatisfiable(head.size);
-
+    // Let R2 normalize open-ended and suffix ranges against the same object
+    // version it streams. This avoids a separate HEAD/GET size race.
     try {
-      object = await bucket.get(key, { range: requestedRange });
+      object = await bucket.get(key, { range: request.headers });
     } catch (error) {
       if (isInvalidR2Range(error)) {
-        const current = await headObject(bucket, key);
-        if (!current) missingFile();
-        return rangeNotSatisfiable(current.size);
+        const head = await headObject(bucket, key);
+        if (!head) missingFile();
+        return rangeNotSatisfiable(head.size);
       }
       throw new HttpError(500, 'file unavailable');
     }
@@ -101,25 +102,29 @@ export const onRequestGet = guard(async ({ request, env, params }) => {
 
   if (object.httpEtag) headers.set('etag', object.httpEtag);
 
-  if (requestedRange) {
+  if (rangeRequested) {
+    const expectedRange = parseByteRange(rangeHeader, object.size);
+    if (!expectedRange) return rangeNotSatisfiable(object.size);
+
     // R2ObjectBody.range reports the normalized range actually returned,
-    // including for suffix requests. Fall back to the explicit request only
-    // for runtimes that omit the optional metadata field.
-    const returnedRange = object.range || requestedRange;
+    // including suffix requests. Require it unless the requested range is the
+    // complete object, where a full-body fallback is byte-for-byte equivalent.
+    const returnedRange = object.range || expectedRange;
     const offset = returnedRange.offset;
     const length = returnedRange.length;
     if (
+      (!object.range && (expectedRange.offset !== 0 || expectedRange.length !== object.size)) ||
       !Number.isSafeInteger(offset) ||
       !Number.isSafeInteger(length) ||
-      offset !== requestedRange.offset ||
-      length !== requestedRange.length ||
+      offset !== expectedRange.offset ||
+      length !== expectedRange.length ||
       length <= 0 ||
       offset + length > object.size
     ) {
       throw new HttpError(500, 'file unavailable');
     }
 
-    headers.set('content-range', `bytes ${offset}-${offset + length - 1}/${object.size}`);
+    headers.set('content-range', 'bytes ' + offset + '-' + (offset + length - 1) + '/' + object.size);
     headers.set('content-length', String(length));
     return new Response(object.body, { status: 206, headers });
   }

@@ -3,7 +3,7 @@
 ## 1. Files changed
 
 - `functions/api/files/[name].js`: retained the authenticated v1 route, added pre-validated single-range reads through the private R2 binding, 206/416 responses and safe generic storage errors.
-- `functions/_lib/files.js`: retained the inline MIME allowlist and filename helpers; added a normal/open-ended/suffix single-range parser.
+- `functions/_lib/files.js`: retained the inline MIME allowlist and filename helpers; added single-range validation and normal/open-ended/suffix range normalization.
 - `docs/handoff/agent-02.md`: this implementation, verification and follow-up report.
 
 No other paths were changed. The v1 upload protocol and `/api/files/{id}.{extension}?name=...` URL remain unchanged; `dl=1` still forces attachment mode. No multipart upload endpoints, thumbnail endpoint, Android changes, middleware changes, store changes or contract edits were made.
@@ -12,20 +12,20 @@ No other paths were changed. The v1 upload protocol and `/api/files/{id}.{extens
 
 The route calls the existing private Pages R2 binding only after the existing `nb_pw` cookie middleware has authenticated the request. It never returns a public R2 URL or binding.
 
-For a range request, the handler:
-1. Calls `BUCKET.head(key)` to obtain the authoritative size.
-2. Validates and normalizes exactly one `bytes` range.
-3. Calls `BUCKET.get(key, { range: { offset, length } })`; R2 streams only that byte window.
-4. Uses `R2ObjectBody.range` and `R2ObjectBody.size` for the response metadata.
+For a valid single-range request, the handler:
+1. Rejects malformed, unsupported and multi-range header syntax before calling R2. This is necessary because R2 treats those forms as a full-object read.
+2. Calls `BUCKET.get(key, { range: request.headers })`. R2 parses the range and streams only the requested bytes from the same object version used to produce the metadata.
+3. Uses `R2ObjectBody.range` and `R2ObjectBody.size` to construct the response headers. It checks that returned range metadata matches the requested range.
+4. On R2 error 10039, calls `head()` only to obtain the current size for the 416 response.
 
-It does not fetch the whole object and slice its body in JavaScript. The parser rejects malformed units, empty ranges, multi-range headers, zero-length suffixes, reversed ranges and ranges starting beyond EOF. A suffix larger than the file is clamped to the complete representation, still returned as 206. An explicit range covering the whole representation is also returned as 206.
+The handler does not fetch the whole object and slice its body in JavaScript. The parser supports normal, open-ended and suffix ranges; it rejects malformed units, empty ranges and multi-range headers. Zero suffixes, reversed ranges, empty-object ranges and starts beyond EOF return 416. A suffix larger than the file is normalized to the complete representation, still returned as 206. An explicit range covering the whole representation is also returned as 206.
 
 Official Cloudflare references:
 - Workers API — R2 ranged reads and `R2ObjectBody.range`: https://developers.cloudflare.com/r2/api/workers/workers-api-reference/#ranged-reads
-- Workers usage — “Handle range requests”, including `get(key, { range })`, `head()` after error 10039 and `Content-Range`: https://developers.cloudflare.com/r2/api/workers/workers-api-usage/#handle-range-requests
+- Workers usage — “Handle range requests”, including passing request headers to `get()`, `head()` after error 10039 and `Content-Range`: https://developers.cloudflare.com/r2/api/workers/workers-api-usage/#handle-range-requests
 - R2 error code 10039 (`InvalidRange`): https://developers.cloudflare.com/r2/api/error-codes/
 
-Cloudflare documents that passing a `Headers` object as `range` makes R2 parse a single byte range, but malformed and multiple ranges are treated as a full-object read. This handler therefore validates first and passes the normalized `{ offset, length }` object instead. When R2 still throws an error ending in `(10039)` (for example, if the object changes between `head` and `get`), the handler refreshes size with `head()` and returns 416.
+Cloudflare documents that passing a `Headers` object as `range` makes R2 parse a single byte range, but malformed and multiple ranges are treated as a full-object read. This handler validates the syntax first and then passes `request.headers` as documented. If the object changes or the range is otherwise unsatisfiable and R2 throws an error ending in `(10039)`, the handler obtains the size with `head()` and returns 416.
 
 ## 3. Expected range response matrix
 
