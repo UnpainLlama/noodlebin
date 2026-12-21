@@ -1,0 +1,55 @@
+name: Android builds
+
+on:
+  pull_request:
+    branches: [next, main]
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    name: Android debug and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android 34 SDK components
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build debug and unsigned release APKs
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+
+      - name: Report APK sizes
+        if: success()
+        shell: bash
+        run: |
+          find android/app/build/outputs/apk -type f -name '*.apk' -print0 |
+          while IFS= read -r -d '' apk; do
+            size_bytes=$(wc -c < "$apk" | tr -d ' ')
+            printf '%s — %s bytes\n' "$apk" "$size_bytes" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload APK artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noodlebin-android-apks
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
+          retention-days: 14

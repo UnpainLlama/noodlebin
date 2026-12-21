@@ -3,8 +3,11 @@ pages_build_output_dir = "public"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 
-# R2 binding for Pages Functions; keep this name in sync with env.BUCKET.
+# Existing production Pages binding. Keep this bucket private and unchanged.
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "noodlebin-data"
-# Do not add GitHub data credentials; the app no longer uses GitHub for storage.
+
+# D1 and preview storage bindings are deliberately omitted until the owner
+# provisions real resource identifiers and a separate preview R2 bucket.
+# Do not add placeholder IDs or bucket names to this active Pages config.
