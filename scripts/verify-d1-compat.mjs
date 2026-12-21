@@ -282,9 +282,28 @@ const initialSave = await commitD1(env, {
   del: []
 });
 assert.equal(initialSave.rev, await revOf((await readD1Index(env)).text));
+assert.equal(bucket.text('notes/note0001.html'), '<p>first version</p>');
+assert.equal(bucket.text('files/file0001.jpg'), 'synthetic file bytes');
+assert.equal(bucket.objects.has('_staging/' + blobSha), false);
+
+// The D1 batch committed, but its response was lost. A fresh revision+rows
+// read must classify it as committed and retain the newly published R2 objects.
+const beforeAmbiguous = await readD1Index(env);
+const ambiguousIndex = JSON.parse(beforeAmbiguous.text);
+ambiguousIndex.nodes.find((node) => node.id === 'note0001').t = 'Committed after response loss';
+const ambiguousSha = 'c'.repeat(40);
+await bucket.put('_staging/' + ambiguousSha, new TextEncoder().encode('committed after response loss'));
+db.throwAfterBatchCommit = true;
+const ambiguousResult = await commitD1(env, {
+  expectedRev: beforeAmbiguous.rev,
+  index: ambiguousIndex,
+  put: [{ path: 'notes/note0001.html', content: '<p>committed after response loss</p>' }],
+  blobs: [{ path: 'files/file0001.jpg', sha: ambiguousSha }]
+});
+assert.equal(ambiguousResult.rev, await revOf((await readD1Index(env)).text));
 assert.equal(bucket.text('notes/note0001.html'), '<p>committed after response loss</p>');
 assert.equal(bucket.text('files/file0001.jpg'), 'committed after response loss');
-assert.equal(bucket.objects.has('_staging/' + blobSha), false);
+assert.equal(bucket.objects.has('_staging/' + ambiguousSha), false);
 
 // If a post-batch outcome read fails, do not guess or roll back. Persist the
 // recovery manifest and leave each pre-save backup intact for reconciliation.
@@ -421,4 +440,4 @@ assert.equal(legacyResponse.status, 200);
 assert.equal(await legacyResponse.text(), legacyIndex);
 assert.equal(legacyResponse.headers.get('x-rev'), await revOf(legacyIndex));
 
-console.log('PASS: D1 serialization/revision, sibling order, stale 409, duplicate/missing/cycle/file validation, note-parent compatibility, ambiguous commit resolution, R2 compensation, staged retry, cleanup retry, shared read barrier, and R2-only fallback.');
+console.log('PASS: D1 serialization/revision, sibling order, stale 409, duplicate/missing/cycle/file validation, note-parent compatibility, committed and unknown lost-response outcomes, R2 compensation, staged retry, cleanup retry, shared read barrier, and R2-only fallback.');

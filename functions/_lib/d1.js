@@ -351,6 +351,77 @@ function rowJson(rows) {
   })));
 }
 
+
+function persistedRow(row) {
+  return {
+    id: row.id, p: row.p ?? null, k: row.k, t: row.t, s: Number(row.s || 0),
+    c: row.c ?? null, u: row.u ?? null, i: row.i ?? null, d: row.d ?? null,
+    m: row.m ?? null, z: row.z ?? null, f: row.f ?? null, x: row.x ?? null,
+    pos: Number(row.pos),
+  };
+}
+
+function storedRowsMatch(actual, expected) {
+  return JSON.stringify(actual.map(persistedRow)) === rowJson(expected);
+}
+
+// D1 may commit a batch even when the worker loses the response. Resolve that
+// ambiguity from a fresh state query and a complete read-back of the new rows.
+async function resolveCommitOutcome(db, { expectedRev, nextRev, token, rows }) {
+  const state = await statement(db,
+    'SELECT rev, lock_token, lock_expires FROM archive_state WHERE id = 1',
+  ).first();
+  if (!state) return { kind: 'unknown', reason: 'archive_state row is unavailable' };
+
+  if (state.rev === nextRev) {
+    const actual = await all(db,
+      'SELECT id,p,k,t,s,c,u,i,d,m,z,f,x,pos FROM nodes ' +
+      'ORDER BY CASE WHEN p IS NULL THEN 0 ELSE 1 END, p COLLATE BINARY, pos, id COLLATE BINARY',
+    );
+    if (storedRowsMatch(actual, rows)) return { kind: 'committed' };
+    return { kind: 'unknown', reason: 'new revision does not match persisted node rows' };
+  }
+
+  if (state.rev === expectedRev &&
+      state.lock_token === token &&
+      Number(state.lock_expires) > Date.now()) {
+    return { kind: 'not-committed' };
+  }
+
+  return { kind: 'unknown', reason: 'revision or active lease no longer identifies this save' };
+}
+
+async function preserveRecovery(env, { token, expectedRev, nextRev, plans, reason }) {
+  const key = '_staging/agent01/' + token + '/recovery.json';
+  const manifest = {
+    version: 1,
+    status: 'commit-outcome-unknown',
+    token,
+    expectedRev,
+    nextRev,
+    reason,
+    createdAt: new Date().toISOString(),
+    objects: plans.map((plan) => ({
+      path: plan.path,
+      tempKey: plan.tempKey,
+      backupKey: plan.backupKey,
+      hadOriginal: plan.hadOriginal,
+      backupReady: plan.backupReady,
+      publishAttempted: plan.publishAttempted,
+    })),
+  };
+  try {
+    await r2Bucket(env).put(key, JSON.stringify(manifest));
+  } catch (error) {
+    console.error('Unable to persist D1/R2 recovery manifest; retain all staging objects', { key, error });
+  }
+  console.error('D1 commit outcome is unknown; R2 backups and staging objects were retained', {
+    key, token, expectedRev, nextRev, reason,
+    backups: plans.map((plan) => plan.backupKey),
+    temporary: plans.map((plan) => plan.tempKey),
+  });
+}
+
 async function commitRows(db, token, expectedRev, nextRev, rows, cleanupPaths, lease) {
   await renewLease(db, token, true, lease);
   const now = Date.now();
@@ -409,15 +480,15 @@ export async function commitD1(env, { expectedRev, index, put = [], blobs = [], 
   validateSaveReferences(normalized, put, blobs, del);
   if (typeof expectedRev !== 'string' || !/^[a-f0-9]{32}$/.test(expectedRev)) throw new HttpError(400, 'bad save revision');
 
-  const indexText = serializeIndex(normalized.nodes);
-  const nextRev = await revOf(indexText);
+  const nextRev = await revOf(serializeIndex(normalized.nodes));
   const db = database(env);
   const token = [...crypto.getRandomValues(new Uint8Array(24))].map((value) => value.toString(16).padStart(2, '0')).join('');
   const lease = { last: 0 };
   let locked = false;
   let keepLock = false;
   let committed = false;
-  let plans = [];
+  let commitStarted = false;
+  const plans = [];
 
   try {
     await lockState(db);
@@ -433,21 +504,66 @@ export async function commitD1(env, { expectedRev, index, put = [], blobs = [], 
 
     const cleanupPaths = [...del, ...blobs.map((item) => '_staging/' + item.sha)];
     for (const plan of plans) cleanupPaths.push(plan.tempKey, plan.backupKey);
+    commitStarted = true;
     await commitRows(db, token, expectedRev, nextRev, normalized.rows, cleanupPaths, lease);
     committed = true;
     await flushCleanup(env);
     return { rev: nextRev };
   } catch (error) {
-    if (!committed && plans.some((plan) => plan.publishAttempted)) {
+    const published = plans.some((plan) => plan.publishAttempted);
+    if (!committed && (commitStarted || published)) {
+      let outcome;
+      try {
+        outcome = await resolveCommitOutcome(db, {
+          expectedRev, nextRev, token, rows: normalized.rows,
+        });
+      } catch (resolutionError) {
+        outcome = {
+          kind: 'unknown',
+          reason: 'fresh D1 outcome read failed: ' + String(resolutionError?.message || resolutionError),
+        };
+      }
+
+      if (outcome.kind === 'committed') {
+        // D1 owns the new metadata revision; rolling back R2 would corrupt it.
+        committed = true;
+      } else if (outcome.kind === 'unknown') {
+        // Do not guess. Keep backups, write a recovery manifest and retain our
+        // lease if it still exists. Cleanup skips every key under this token.
+        keepLock = true;
+        await preserveRecovery(env, {
+          token, expectedRev, nextRev, plans,
+          reason: outcome.reason || 'commit outcome could not be established',
+        });
+        throw new HttpError(503,
+          'Save outcome could not be confirmed. R2 backups were retained; do not retry until the archive has been reconciled.',
+        );
+      }
+      // not-committed means the old revision and our active lease were observed;
+      // compensation below is safe.
+    }
+
+    if (committed) {
+      await flushCleanup(env);
+      return { rev: nextRev };
+    }
+
+    if (published) {
       try {
         await rollbackR2Writes(env, plans);
       } catch (rollbackError) {
         keepLock = true;
-        console.error('D1 save failed and R2 compensation is incomplete; backups were retained', rollbackError);
-        throw new HttpError(503, 'Save failed and R2 rollback needs recovery. The archive is temporarily locked; contact the owner before retrying.');
+        await preserveRecovery(env, {
+          token, expectedRev, nextRev, plans,
+          reason: 'D1 was not committed, but R2 compensation failed: ' + String(rollbackError?.message || rollbackError),
+        });
+        throw new HttpError(503,
+          'Save failed and R2 rollback needs recovery. The archive is temporarily locked; contact the owner before retrying.',
+        );
       }
     }
-    if (!committed && plans.length) {
+
+    if (plans.length && !keepLock) {
       const temporary = plans.flatMap((plan) => [plan.tempKey, plan.backupKey]);
       try {
         await queueCleanup(db, temporary);
