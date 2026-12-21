@@ -1,0 +1,58 @@
+/* Liquid Glass — independent Noodlebin visual treatment.
+   Inspired by translucent layered interfaces; not affiliated with Apple. */
+html[data-style="liquid-glass"][data-mode="dark"] {
+  --bg: #0b1220; --text: #edf4ff; --muted: #c0cde0; --subtle: #a3b2c9;
+  --panel: rgba(26, 41, 63, .82); --panel-2: rgba(19, 33, 54, .91); --panel-3: rgba(55, 76, 105, .75);
+  --line: rgba(193, 216, 247, .22); --line-soft: rgba(193, 216, 247, .13); --line-strong: rgba(193, 216, 247, .38);
+  --accent: #a8ceff; --accent-strong: #174d8e; --accent-strong-hover: #205fa9; --on-accent: #ffffff;
+  --success: #75e0b5; --warning: #f4d18b; --danger: #ff9ca7; --warning-surface: rgba(133, 91, 28, .28); --warning-line: rgba(244, 209, 139, .48); --danger-line: rgba(255, 156, 167, .42);
+  --selected-bg: rgba(125, 173, 235, .17); --selected-line: rgba(166, 204, 255, .36);
+  --editor-text: #e3edfc; --editor-heading: #f4f8ff; --code-bg: rgba(5, 12, 23, .78); --code-text: #a9e2c8; --code-accent: #d0c2ff; --link: #b8d7ff;
+  --input-bg: rgba(8, 18, 33, .73); --focus: #a8ceff; --focus-wash: rgba(168, 206, 255, .18);
+  --success-wash: rgba(117, 224, 181, .18); --scrim: rgba(3, 8, 16, .72); --overlay-blur: 12px;
+  --menu-bg: rgba(24, 37, 57, .96); --menu-shadow: 0 22px 65px rgba(0, 0, 0, .48); --dialog-shadow: 0 24px 80px rgba(0, 0, 0, .48);
+  --card-shadow: 0 18px 55px rgba(0, 0, 0, .2); --control-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  --scrollbar-thumb: rgba(190, 212, 243, .3); --selection-bg: rgba(100, 155, 226, .55); --selection-text: #fff;
+  --brand-gradient: linear-gradient(145deg, #c4e1ff, #6598da 58%, #7465bd); --brand-ink: #10233e;
+  --page-backdrop: radial-gradient(ellipse at 12% 0%, rgba(76, 126, 190, .18), transparent 43%), radial-gradient(ellipse at 92% 80%, rgba(119, 91, 166, .12), transparent 42%), #0b1220;
+}
+html[data-style="liquid-glass"][data-mode="light"] {
+  --bg: #edf3fb; --text: #1d2c43; --muted: #53647d; --subtle: #62748c;
+  --panel: rgba(255, 255, 255, .84); --panel-2: rgba(248, 251, 255, .91); --panel-3: rgba(221, 233, 248, .9);
+  --line: rgba(71, 98, 133, .23); --line-soft: rgba(71, 98, 133, .14); --line-strong: rgba(55, 89, 132, .38);
+  --accent: #18599e; --accent-strong: #174d8e; --accent-strong-hover: #0f417e; --on-accent: #ffffff;
+  --success: #176a4c; --warning: #80510f; --danger: #a62e3d; --warning-surface: rgba(239, 191, 94, .18); --warning-line: rgba(128, 81, 15, .34); --danger-line: rgba(166, 46, 61, .35);
+  --selected-bg: rgba(49, 112, 184, .11); --selected-line: rgba(49, 112, 184, .34);
+  --editor-text: #263750; --editor-heading: #17283f; --code-bg: #e3ebf6; --code-text: #145b43; --code-accent: #5b3f91; --link: #124f91;
+  --input-bg: rgba(255, 255, 255, .9); --focus: #174d8e; --focus-wash: rgba(23, 77, 142, .15);
+  --success-wash: rgba(23, 106, 76, .13); --scrim: rgba(19, 31, 48, .42); --overlay-blur: 12px;
+  --menu-bg: rgba(255, 255, 255, .97); --menu-shadow: 0 20px 55px rgba(35, 57, 88, .2); --dialog-shadow: 0 22px 65px rgba(35, 57, 88, .22);
+  --card-shadow: 0 14px 44px rgba(46, 74, 111, .1); --control-shadow: inset 0 1px 0 rgba(255, 255, 255, .92);
+  --scrollbar-thumb: rgba(72, 97, 130, .32); --selection-bg: rgba(65, 125, 190, .25); --selection-text: #14243a;
+  --brand-gradient: linear-gradient(145deg, #d8eaff, #8db8eb 58%, #a39bd8); --brand-ink: #163457;
+  --page-backdrop: radial-gradient(ellipse at 10% 0%, rgba(139, 181, 230, .35), transparent 42%), radial-gradient(ellipse at 92% 80%, rgba(184, 166, 222, .22), transparent 42%), #edf3fb;
+}
+html[data-style="liquid-glass"] .topbar,
+html[data-style="liquid-glass"] .toolbar,
+html[data-style="liquid-glass"] .tp,
+html[data-style="liquid-glass"] .ct,
+html[data-style="liquid-glass"] .sb,
+html[data-style="liquid-glass"] .login,
+html[data-style="liquid-glass"] .dlg,
+html[data-style="liquid-glass"] .menu,
+html[data-style="liquid-glass"] .pop {
+  backdrop-filter: blur(22px) saturate(145%);
+}
+html[data-style="liquid-glass"] .topbar,
+html[data-style="liquid-glass"] .toolbar,
+html[data-style="liquid-glass"] .tp,
+html[data-style="liquid-glass"] .ct,
+html[data-style="liquid-glass"] .sb,
+html[data-style="liquid-glass"] .login { box-shadow: var(--card-shadow); }
+html[data-style="liquid-glass"] .tb-btn,
+html[data-style="liquid-glass"] .searchbox,
+html[data-style="liquid-glass"] .archive-toggle { border-radius: 999px; }
+html[data-style="liquid-glass"] .tn { border-radius: 12px; }
+html[data-style="liquid-glass"] .dlg { border-radius: 28px; }
+html[data-style="liquid-glass"] .login { border-radius: 24px; }
+html[data-style="liquid-glass"] .empty-icon { border-radius: 18px; }

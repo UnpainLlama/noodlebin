@@ -1,0 +1,51 @@
+/* HyperOS — crisp controls, direct hierarchy and compact edge-to-edge surfaces.
+   An independent visual treatment; not affiliated with Xiaomi. */
+html[data-style="hyperos"][data-mode="dark"] {
+  --bg: #101116; --text: #f1f2f6; --muted: #b9bdc8; --subtle: #9ca2b0;
+  --panel: #191b22; --panel-2: #20232c; --panel-3: #2c303b;
+  --line: #383d49; --line-soft: #292d37; --line-strong: #545b6a;
+  --accent: #9bbdff; --accent-strong: #1b5fb0; --accent-strong-hover: #276fc5; --on-accent: #ffffff;
+  --success: #72d9a5; --warning: #f2cc79; --danger: #ff9999; --warning-surface: #332a19; --warning-line: #70582e; --danger-line: #684047;
+  --selected-bg: #222d42; --selected-line: #3f5578;
+  --editor-text: #e6e8ef; --editor-heading: #ffffff; --code-bg: #0c0e13; --code-text: #a5e0bc; --code-accent: #cbbdff; --link: #b5ceff;
+  --input-bg: #12141a; --focus: #9bbdff; --focus-wash: rgba(155, 189, 255, .16);
+  --success-wash: rgba(114, 217, 165, .17); --scrim: rgba(5, 7, 11, .78); --overlay-blur: 2px;
+  --menu-bg: #20232b; --menu-shadow: 0 18px 50px rgba(0, 0, 0, .52); --dialog-shadow: 0 22px 62px rgba(0, 0, 0, .55);
+  --card-shadow: 0 8px 26px rgba(0, 0, 0, .18); --control-shadow: none;
+  --scrollbar-thumb: #555b68; --selection-bg: #385582; --selection-text: #fff;
+  --brand-gradient: linear-gradient(145deg, #a9c8ff, #397dd5); --brand-ink: #0c2342;
+  --page-backdrop: radial-gradient(ellipse at 90% 0%, rgba(37, 79, 141, .16), transparent 40%), #101116;
+}
+html[data-style="hyperos"][data-mode="light"] {
+  --bg: #f3f5f9; --text: #1b1e27; --muted: #555e6e; --subtle: #687384;
+  --panel: #ffffff; --panel-2: #edf0f6; --panel-3: #e1e6ef;
+  --line: #d4dae5; --line-soft: #e3e7ee; --line-strong: #b6bfce;
+  --accent: #0a58b9; --accent-strong: #0a58b9; --accent-strong-hover: #084a9b; --on-accent: #ffffff;
+  --success: #176d4d; --warning: #81510d; --danger: #a42d39; --warning-surface: #fff3d9; --warning-line: #d8b56d; --danger-line: #d8a1a6;
+  --selected-bg: #e1ebfa; --selected-line: #b2c7e6;
+  --editor-text: #242a36; --editor-heading: #171a22; --code-bg: #e9edf5; --code-text: #15583d; --code-accent: #5f459c; --link: #084e9f;
+  --input-bg: #fafbfc; --focus: #0a58b9; --focus-wash: rgba(10, 88, 185, .14);
+  --success-wash: rgba(23, 109, 77, .12); --scrim: rgba(18, 23, 33, .42); --overlay-blur: 2px;
+  --menu-bg: #ffffff; --menu-shadow: 0 16px 42px rgba(24, 35, 52, .18); --dialog-shadow: 0 20px 56px rgba(24, 35, 52, .2);
+  --card-shadow: 0 8px 24px rgba(35, 49, 69, .07); --control-shadow: none;
+  --scrollbar-thumb: #aab3c1; --selection-bg: #c7d9f2; --selection-text: #16253d;
+  --brand-gradient: linear-gradient(145deg, #c7ddff, #6599e0); --brand-ink: #102b4b;
+  --page-backdrop: radial-gradient(ellipse at 90% 0%, rgba(108, 154, 225, .15), transparent 40%), #f3f5f9;
+}
+html[data-style="hyperos"] .topbar { height: 60px; min-height: 60px; }
+html[data-style="hyperos"] .toolbar { gap: 10px; }
+html[data-style="hyperos"] .tb-btn,
+html[data-style="hyperos"] .archive-toggle { border-radius: 9px; font-weight: 600; }
+html[data-style="hyperos"] .tn { border-radius: 8px; }
+html[data-style="hyperos"] .ct { min-height: 56px; }
+html[data-style="hyperos"] .ct strong { font-size: 16px; letter-spacing: -.65px; }
+html[data-style="hyperos"] .menu,
+html[data-style="hyperos"] .pop { border-radius: 12px; }
+html[data-style="hyperos"] .dlg { border-radius: 24px 24px 18px 18px; }
+html[data-style="hyperos"] .login { border-radius: 22px; }
+html[data-style="hyperos"] .emp strong { font-size: 20px; font-weight: 650; }
+@media(max-width:620px) {
+  html[data-style="hyperos"] .topbar { height: 54px; min-height: 54px; }
+  html[data-style="hyperos"] .toolbar { gap: 7px; }
+  html[data-style="hyperos"] .ct { min-height: 46px; }
+}
