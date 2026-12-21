@@ -4,7 +4,7 @@
 
 **Foundation prepared for merge into `next`; Android CI on the latest PR head is the remaining check.**
 
-The initial `next` branch was created from the recorded Noodlebin main commit. A dedicated `agent-00-foundation` branch was created from `next`. The Prism Gallery source project, GPL-3.0 license and cloud scaffolding were added to the dedicated branch. The database migration, preview binding placeholders, and CI workflows are included as source changes, but no local build or baseline test evidence is available. PR CI has passed the web tests; Android debug/release is still building. The acceptance gate remains open until successful Android build evidence is attached and owner-supplied Cloudflare IDs are configured.
+The initial `next` branch was created from the recorded Noodlebin main commit. A dedicated `agent-00-foundation` branch was created from `next`. The Prism Gallery source project, GPL-3.0 license and cloud scaffolding were added to the dedicated branch. The metadata migration and CI workflows are included. D1 and preview R2 bindings are deliberately not configured until the owner provisions real, separate resources. Local baseline tests/build were not run because the shell could not resolve GitHub; PR CI provides the current verification evidence.
 
 ## 2. Exact files changed
 
@@ -57,23 +57,23 @@ Cloudflare Pages initially reported a preview build failure for commit `098cd7c`
 
 - Cloud APIs and UI are stubs, not an operational integration.
 - Application ID is preserved from the source project; confirm that this existing store identity is the intended deployment identity before release.
-- Preview and production D1 identifiers and preview R2 bucket name must be supplied by the owner.
+- Production and preview D1 identifiers plus a separate private preview R2 bucket must be provisioned by the owner; no D1 or preview R2 binding is active yet.
 - No checked-in archive fixture was available to test lossless migration or sibling ordering.
 - No Android APK size is reported here until CI creates actual APK artifacts.
 - The first PR may require a follow-up run after workflow definitions are present on the base branch, depending on GitHub Actions workflow policy.
 
 ## 7. Security and data impact
 
-No secrets, `.dev.vars`, keystores, signing configs, local databases, APKs or private archive files were added. The Android manifest disallows cleartext and Android backup. The production bucket name remains the existing root binding only; preview has a separate placeholder bucket. No production D1/R2 access, migration, or deployment was performed. No production data was changed.
+No secrets, `.dev.vars`, keystores, signing configs, local databases, APKs or private archive files were added. The Android manifest disallows cleartext and Android backup. The production bucket name remains the existing root binding only; preview has no D1 or R2 data binding configured. No production D1/R2 access, migration, or deployment was performed. No production data was changed.
 
 ## 8. Outstanding work
 
-1. Replace D1 and preview R2 placeholders with owner-provisioned, isolated resources after dashboard review.
+1. Provision production and preview D1 databases plus a separate private preview R2 bucket; add their real IDs/names to Wrangler after dashboard review.
 2. Implement the documented v1 Noodlebin API/auth contract in the D1-backed backend and add integration tests.
 3. Add synthetic migration fixtures and tests that prove ID, metadata, hierarchy and sibling-order preservation.
 4. Implement D1-backed metadata APIs and authenticated R2 body/file endpoints in their assigned owners' paths.
 5. Implement Android cloud UI, authentication, downloads, uploads and offline queue behavior against that contract.
-6. Obtain successful PR CI evidence for Android debug/release on the current head; the earlier Android run passed and reported 69,801,651-byte debug and 5,114,515-byte unsigned release artifacts.
+6. Obtain successful PR CI evidence for Android debug/release on the latest head and record artifact sizes.
 7. Review and merge the pull request only through the repository's normal review process.
 
 ## 9. Pull request
