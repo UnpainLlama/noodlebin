@@ -96,7 +96,7 @@ npm test
 
 The synthetic verification script covers D1 order/serialization, exact revision hashing, stale 409, duplicate/cycle/file-parent rejection, R2 rollback after a D1 failure, R2 rollback after a publication failure, retry of staged uploads, retryable post-commit deletion, and the no-DB R2 fallback. It uses in-memory mocks only.
 
-At handoff preparation, this environment could read/write GitHub through the connected GitHub integration but could not clone the repository from the local shell because outbound DNS access to github.com was unavailable. Therefore local command results are **not yet recorded as passes**; CI and the verification script must be checked before approval. No Wrangler command was run.
+The local shell could not clone the repository because outbound DNS access to github.com was unavailable, so the commands above were not run in a local checkout. The pull-request CI run **R2 storage tests** completed successfully: `npm ci` passed and `npm test` passed. The existing `npm test` script does not execute `scripts/verify-d1-compat.mjs`, so that synthetic D1/R2 verifier remains **not run** in this session and must be run from a checkout before approval. The Android build workflow was still in progress at the last status check. No Wrangler command was run.
 
 ## Owner requirements and known defects
 
@@ -104,6 +104,7 @@ At handoff preparation, this environment could read/write GitHub through the con
 - Owner must apply migration 0002 to each intended non-production environment after confirming its target. Production migration is not performed by this branch.
 - Process termination during the R2 publish/D1 commit window has no automatic journal-based repair; see the limitation above.
 - Orphaned temporary/back-up keys after a failed cleanup remain in `archive_cleanup` for retry. If R2 rollback itself fails, manual inspection is required.
+- If a generated importer SQL file fails partway through local execution, the `nodes` table may be non-empty while the archive revision remains empty; the guard intentionally prevents rerunning over that state. Recreate/reset that local D1 database and rerun from a clean state rather than attempting an in-place resume.
 - Login rate limiting and revocable server-side sessions remain outside this assignment and are unchanged from the API contract.
 
 ## Production/resource confirmation
@@ -112,4 +113,5 @@ No production D1 database, production R2 bucket, Cloudflare Pages deployment, re
 
 ## Pull request and commit
 
-Pending the PR creation/completion update.
+- PR: https://github.com/UnpainLlama/noodlebin/pull/6 (target: `next`; open and unmerged at the last status check).
+- D1 implementation commit: `ae9e6f045904d8e736c0835e9232ca577652f5f6`.
