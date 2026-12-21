@@ -32,11 +32,11 @@ No release signing configuration, keystore, or keystore properties were imported
 - Note bodies and file bytes remain in private R2. D1 must not store these bodies or bytes.
 - R2 public access must remain disabled.
 
-The Wrangler configuration contains explicit placeholders for the production D1 database ID, preview D1 database ID and preview R2 bucket name. Replace them only with owner-provided resource identifiers after confirming Cloudflare dashboard bindings. Do not run `wrangler pages deploy`, `wrangler d1 migrations apply`, or remote preview commands until placeholders are replaced and the resource isolation is reviewed.
+The active Wrangler configuration retains only the existing production R2 binding. It deliberately omits D1 and preview storage bindings until real production/preview resources are owner-provisioned. See `docs/deployment/cloudflare-bindings.md`. Do not run `wrangler pages deploy`, `wrangler d1 migrations apply`, or remote preview commands until resource IDs and preview isolation have been reviewed.
 
-## API contract boundary
+## Shared API and authentication contract
 
-Cloud stubs deliberately do not define endpoint paths, payload keys, authentication token formats, pagination, conflict handling, retry policy, or upload protocol. The backend agents must agree these with the coordinator before implementing requests. Android transport remains `HttpURLConnection` plus `org.json`.
+The canonical v1 wire contract is `docs/api/contract-v1.md`. It preserves the current browser Pages Functions routes and payloads for Android: HTTPS same-origin calls, the signed 14-day `nb_pw` HttpOnly cookie, exact `Origin` on POST, `X-Rev` optimistic concurrency, note bodies in private R2, staged uploads and `409` conflicts. Android transport remains `HttpURLConnection` plus `org.json`. The API contract does not imply that D1-backed server handlers or Android networking are already implemented.
 
 ## Backup and privacy
 
