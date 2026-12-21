@@ -58,15 +58,7 @@ Requirements: JDK 17 and the Android SDK (compile SDK 34).
 ./gradlew assembleRelease
 ```
 
-The APK is written to `app/build/outputs/apk/release/`. Without a signing key the release APK is unsigned.
-To sign it, create a `keystore.properties` file in the project root (it is git-ignored and must never be committed):
-
-```properties
-storeFile=/path/to/your-release-key.jks
-storePassword=...
-keyAlias=...
-keyPassword=...
-```
+The APK is written to `app/build/outputs/apk/release/`. This integration project deliberately omits release signing configuration, so CI produces an unsigned release APK. Add signing only through an owner-approved secure release workflow; never commit keystores or signing credentials.
 
 ## Disclaimer
 
