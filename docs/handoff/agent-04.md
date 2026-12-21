@@ -68,9 +68,9 @@ The module safely catches localStorage read/write failures; theme application st
 | Keyboard-focus and reduced-motion hooks | **PASS (static)** | Shared `:focus-visible` treatment and `prefers-reduced-motion: reduce` overrides are present. |
 | Responsive breakpoints | **PASS (static)** | Existing 800px, 620px and 390px breakpoints remain in `app.css`; theme-specific phone adjustments are scoped to the same existing layout. |
 | Login styling hooks | **PASS (static)** | Existing `.login`, form input, label, submit-button and `#lm.err` states are covered by the shared token layer. |
-| Theme module syntax/API smoke test | **PASS** | Node 22 syntax check and a fake-root/localStorage smoke harness passed 8 assertions covering defaults, persistence, attribute updates, change events, invalid values, restoring saved preferences and storage failure. |
+| Theme module syntax/API smoke test | **PASS** | Node 22 syntax check and a fake-root/localStorage smoke harness passed 10 assertions covering defaults, persistence, attribute updates, change events, invalid values, restoring saved preferences and storage failure. |
 | Existing HTML ownership | **PASS** | `public/index.html` and `public/login.html` blob hashes match `next`; neither file was modified. |
-| Full repository `npm test` | **NOT RUN locally** | A local repository checkout could not be obtained because outbound GitHub clone/download DNS resolution failed. The pull-request workflow is expected to run `npm ci` and `npm test`. |
+| Full repository `npm test` | **PASS via GitHub Actions** | [R2 storage tests run #50834600386](https://github.com/UnpainLlama/noodlebin/actions/runs/50834600386) completed successfully and ran `npm ci` followed by `npm test` on PR commit `a0489b29876180a06707e7a378dad7f130b04c44`. The latest PR-head run was still in progress when this report was last checked. Local execution was not possible because outbound GitHub clone/download DNS resolution failed. |
 | Desktop/mobile browser layout, keyboard traversal, reduced-motion emulation and login rendering | **NOT RUN** | No browser run against the committed app was available in the local checkout. CSS hooks and responsive rules were statically checked only. |
 | Screenshots / visual regression | **NOT AVAILABLE** | No screenshots are attached; do not treat the palette audit as visual evidence. |
 
