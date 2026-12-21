@@ -17,7 +17,7 @@ html[data-style="liquid-glass"][data-mode="dark"] {
   --page-backdrop: radial-gradient(ellipse at 12% 0%, rgba(76, 126, 190, .18), transparent 43%), radial-gradient(ellipse at 92% 80%, rgba(119, 91, 166, .12), transparent 42%), #0b1220;
 }
 html[data-style="liquid-glass"][data-mode="light"] {
-  --bg: #edf3fb; --text: #1d2c43; --muted: #53647d; --subtle: #62748c;
+  --bg: #edf3fb; --text: #1d2c43; --muted: #53647d; --subtle: #596b84;
   --panel: rgba(255, 255, 255, .84); --panel-2: rgba(248, 251, 255, .91); --panel-3: rgba(221, 233, 248, .9);
   --line: rgba(71, 98, 133, .23); --line-soft: rgba(71, 98, 133, .14); --line-strong: rgba(55, 89, 132, .38);
   --accent: #18599e; --accent-strong: #174d8e; --accent-strong-hover: #0f417e; --on-accent: #ffffff;

@@ -17,7 +17,7 @@ html[data-style="gemini"][data-mode="dark"] {
   --page-backdrop: radial-gradient(ellipse at 8% 0%, rgba(77, 113, 212, .2), transparent 42%), radial-gradient(ellipse at 90% 82%, rgba(140, 91, 187, .16), transparent 43%), #111319;
 }
 html[data-style="gemini"][data-mode="light"] {
-  --bg: #f7f8fc; --text: #202431; --muted: #565f72; --subtle: #68748a;
+  --bg: #f7f8fc; --text: #202431; --muted: #565f72; --subtle: #5d6980;
   --panel: #ffffff; --panel-2: #f0f2f8; --panel-3: #e5e9f3;
   --line: #d9deea; --line-soft: #e7eaf2; --line-strong: #b9c2d4;
   --accent: #315ab3; --accent-strong: #2856b4; --accent-strong-hover: #214a9d; --on-accent: #ffffff;

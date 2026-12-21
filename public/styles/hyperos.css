@@ -17,7 +17,7 @@ html[data-style="hyperos"][data-mode="dark"] {
   --page-backdrop: radial-gradient(ellipse at 90% 0%, rgba(37, 79, 141, .16), transparent 40%), #101116;
 }
 html[data-style="hyperos"][data-mode="light"] {
-  --bg: #f3f5f9; --text: #1b1e27; --muted: #555e6e; --subtle: #687384;
+  --bg: #f3f5f9; --text: #1b1e27; --muted: #555e6e; --subtle: #5b6678;
   --panel: #ffffff; --panel-2: #edf0f6; --panel-3: #e1e6ef;
   --line: #d4dae5; --line-soft: #e3e7ee; --line-strong: #b6bfce;
   --accent: #0a58b9; --accent-strong: #0a58b9; --accent-strong-hover: #084a9b; --on-accent: #ffffff;
