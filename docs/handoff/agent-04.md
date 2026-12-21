@@ -90,4 +90,4 @@ The module safely catches localStorage read/write failures; theme application st
 
 ## Pull request
 
-Pending creation. The branch is \`agent-04-web-design\` and the target integration branch is \`next\`. The PR must remain open for review and must not be merged by Agent 04.
+Open for review: [PR #3 — feat(web): add four theme systems and picker API](https://github.com/UnpainLlama/noodlebin/pull/3). The branch is \`agent-04-web-design\` and the target integration branch is \`next\`. The PR must remain open for review and must not be merged by Agent 04.
