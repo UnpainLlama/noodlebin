@@ -16,7 +16,7 @@ export function parseByteRange(value, totalSize) {
     totalSize < 0
   ) return null;
 
-  const match = /^bytes=(\\d*)-(\\d*)$/i.exec(value.trim());
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(value.trim());
   if (!match || (!match[1] && !match[2])) return null;
 
   const total = BigInt(totalSize);
@@ -43,13 +43,13 @@ export function parseByteRange(value, totalSize) {
 }
 
 export const NODE_ID = /^[a-z0-9]{8,16}$/;
-export const NOTE_PATH = /^notes\\/[a-z0-9]{8,16}\\.html$/;
-export const FILE_PATH = /^files\\/[a-z0-9]{8,16}\\.[a-z0-9]{1,8}$/;
+export const NOTE_PATH = /^notes\/[a-z0-9]{8,16}\.html$/;
+export const FILE_PATH = /^files\/[a-z0-9]{8,16}\.[a-z0-9]{1,8}$/;
 
 export function downloadName(raw, fallback) {
-  const n = String(raw || '').replace(/[\\x00-\\x1f\\x7f"\\\\/:*?<>|]/g, '_').trim().slice(0, 120);
+  const n = String(raw || '').replace(/[\x00-\x1f\x7f"\\/:*?<>|]/g, '_').trim().slice(0, 120);
   return n || fallback;
 }
 
 export const contentDisposition = (kind, name) =>
-  `${kind}; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase())}`;
+  kind + "; filename*=UTF-8''" + encodeURIComponent(name).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
