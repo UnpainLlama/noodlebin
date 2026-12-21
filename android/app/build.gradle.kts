@@ -1,17 +1,7 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-}
-
-// Release signing. The key lives outside the repository; the git-ignored keystore.properties in the project root
-// says where. Without that file (e.g. on F-Droid's build server, which signs with its own key) the release
-// build is left unsigned.
-val keystoreProperties = Properties().apply {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -35,20 +25,9 @@ android {
         }
     }
 
-    signingConfigs {
-        keystoreProperties.getProperty("storeFile")?.let { path ->
-            create("release") {
-                storeFile = file(path)
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-            }
-        }
-    }
-
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release")
+            // Keep CI release artifacts unsigned until an owner-approved signing pipeline exists.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
