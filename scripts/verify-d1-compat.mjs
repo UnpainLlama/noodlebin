@@ -11,9 +11,10 @@ const {
   EMPTY_REV,
   normalizeArchiveIndex,
   readD1Index,
-  commitD1
+  commitD1,
+  serializeIndex
 } = await import('../functions/_lib/d1.js');
-const { commit: commitR2Only, revOf } = await import('../functions/_lib/store.js');
+const { commit: commitR2Only, revOf, readRaw, assertMetadataReadable } = await import('../functions/_lib/store.js');
 const { onRequestGet: getIndex } = await import('../functions/api/index.js');
 
 class FakeStatement {
@@ -29,12 +30,15 @@ class FakeD1 {
   nodes = [];
   cleanup = new Map();
   failBatch = false;
+  throwAfterBatchCommit = false;
+  failOutcomeRead = false;
 
   prepare(sql) { return new FakeStatement(this, sql); }
   owns(rev, token, now) {
     return this.state.rev === rev && this.state.lock_token === token && Number(this.state.lock_expires) > Number(now);
   }
   async first(sql) {
+    if (this.failOutcomeRead && sql.includes('archive_state')) throw new Error('injected D1 outcome read failure');
     if (sql.includes('archive_state')) return { ...this.state };
     throw new Error('unexpected fake D1 first query: ' + sql);
   }
@@ -67,6 +71,14 @@ class FakeD1 {
           x: node?.x ?? null
         }))
       };
+    }
+    if (sql.startsWith('SELECT id,p,k,t,s,c,u,i,d,m,z,f,x,pos FROM nodes')) {
+      const rows = [...this.nodes].sort((a, b) => {
+        if (a.p === null && b.p !== null) return -1;
+        if (a.p !== null && b.p === null) return 1;
+        return (a.p || '').localeCompare(b.p || '') || a.pos - b.pos || a.id.localeCompare(b.id);
+      });
+      return { success: true, results: structuredClone(rows) };
     }
     if (sql.includes('SELECT path FROM archive_cleanup')) {
       return { success: true, results: [...this.cleanup.keys()].slice(0, 100).map((path) => ({ path })) };
@@ -107,8 +119,9 @@ class FakeD1 {
       nodes: structuredClone(this.nodes),
       cleanup: new Map(this.cleanup)
     };
+    let results;
     try {
-      const results = [];
+      results = [];
       for (const item of statements) {
         const sql = item.sql;
         const values = item.values;
@@ -142,13 +155,17 @@ class FakeD1 {
         }
         results.push({ success: true, meta: { changes: count } });
       }
-      return results;
     } catch (error) {
       this.state = snapshot.state;
       this.nodes = snapshot.nodes;
       this.cleanup = snapshot.cleanup;
       throw error;
     }
+    if (this.throwAfterBatchCommit) {
+      this.throwAfterBatchCommit = false;
+      throw new Error('injected lost D1 batch response after commit');
+    }
+    return results;
   }
 }
 
@@ -216,6 +233,35 @@ assert.throws(
   (error) => rejectedStatus(error, 400),
 );
 
+await assert.rejects(
+  commitD1({ DB: new FakeD1(), BUCKET: new MockR2() }, {
+    expectedRev: EMPTY_REV,
+    index: fixture,
+    blobs: [{ path: 'files/note0001.jpg', sha: 'c'.repeat(40) }]
+  }),
+  (error) => rejectedStatus(error, 400)
+);
+assert.throws(
+  () => normalizeArchiveIndex({ v: 1, nodes: [
+    { id: 'abcdefgh', p: 'missing01', k: 'folder', t: 'Missing parent' }
+  ] }),
+  (error) => rejectedStatus(error, 400),
+);
+assert.throws(
+  () => normalizeArchiveIndex({ v: 1, nodes: [
+    { id: 'abcdefgh', p: null, k: 'file', t: 'Missing extension' }
+  ] }),
+  (error) => rejectedStatus(error, 400),
+);
+// Note nodes may have children; only a file node is prohibited as a parent.
+const noteParent = normalizeArchiveIndex({ v: 1, nodes: [
+  { id: 'notepar01', p: null, k: 'note', t: 'Note parent' },
+  { id: 'childfol1', p: 'notepar01', k: 'folder', t: 'Folder child' },
+  { id: 'leafnote1', p: 'childfol1', k: 'note', t: 'Nested note' }
+] });
+assert.equal(noteParent.rows.find((row) => row.id === 'childfol1').p, 'notepar01');
+assert.equal(noteParent.rows.find((row) => row.id === 'leafnote1').p, 'childfol1');
+
 const db = new FakeD1();
 const bucket = new MockR2();
 const env = { DB: db, BUCKET: bucket };
@@ -233,11 +279,39 @@ const initialSave = await commitD1(env, {
   del: []
 });
 assert.equal(initialSave.rev, await revOf((await readD1Index(env)).text));
-assert.equal(bucket.text('notes/note0001.html'), '<p>first version</p>');
-assert.equal(bucket.text('files/file0001.jpg'), 'synthetic file bytes');
+assert.equal(bucket.text('notes/note0001.html'), '<p>committed after response loss</p>');
+assert.equal(bucket.text('files/file0001.jpg'), 'committed after response loss');
 assert.equal(bucket.objects.has('_staging/' + blobSha), false);
 
+// If a post-batch outcome read fails, do not guess or roll back. Persist the
+// recovery manifest and leave each pre-save backup intact for reconciliation.
+const beforeUnknown = await readD1Index(env);
+const unknownIndex = JSON.parse(beforeUnknown.text);
+unknownIndex.nodes.find((node) => node.id === 'note0001').t = 'Committed while outcome read failed';
+db.throwAfterBatchCommit = true;
+db.failOutcomeRead = true;
+await assert.rejects(
+  commitD1(env, {
+    expectedRev: beforeUnknown.rev,
+    index: unknownIndex,
+    put: [{ path: 'notes/note0001.html', content: '<p>unknown outcome committed</p>' }]
+  }),
+  (error) => rejectedStatus(error, 503)
+);
+db.failOutcomeRead = false;
+assert.equal(bucket.text('notes/note0001.html'), '<p>unknown outcome committed</p>');
+assert.notEqual(db.state.rev, beforeUnknown.rev);
+const recoveryKeys = [...bucket.objects.keys()].filter((key) => key.endsWith('/recovery.json'));
+const backupKeys = [...bucket.objects.keys()].filter((key) => key.includes('/old/notes_note0001.html'));
+assert.equal(recoveryKeys.length, 1);
+assert.equal(backupKeys.length, 1);
+assert.equal(JSON.parse(bucket.text(recoveryKeys[0])).status, 'commit-outcome-unknown');
 const firstRead = await readD1Index(env);
+// A later successful read must still respect the recovery manifest and retain
+// the backups until an operator explicitly reconciles and clears that manifest.
+assert.equal(bucket.objects.has(backupKeys[0]), true);
+assert.equal(db.cleanup.has(backupKeys[0]), true);
+assert.equal(bucket.objects.has(recoveryKeys[0]), true);
 const roundTrip = JSON.parse(firstRead.text);
 assert.equal(roundTrip.nodes.some((node) => Object.hasOwn(node, 'pos')), false);
 assert.deepEqual(
@@ -268,8 +342,8 @@ await assert.rejects(
 );
 db.failBatch = false;
 assert.equal((await readD1Index(env)).rev, firstRead.rev);
-assert.equal(bucket.text('notes/note0001.html'), '<p>first version</p>');
-assert.equal(bucket.text('files/file0001.jpg'), 'synthetic file bytes');
+assert.equal(bucket.text('notes/note0001.html'), '<p>unknown outcome committed</p>');
+assert.equal(bucket.text('files/file0001.jpg'), 'committed after response loss');
 assert.equal(bucket.objects.has('_staging/' + retrySha), true);
 
 const retried = await commitD1(env, {
@@ -316,6 +390,22 @@ await readD1Index(env);
 assert.equal(bucket.objects.has('notes/rootnote1.html'), false);
 assert.equal(db.cleanup.has('notes/rootnote1.html'), false);
 
+// Shared metadata read barrier: no DB binding is a no-op, an active lease is
+// 409, unavailable D1/schema is 503, and an unleased binding permits reads.
+await assertMetadataReadable({});
+await assert.doesNotReject(assertMetadataReadable({ DB: {
+  prepare: () => ({ first: async () => ({ lock_token: null, lock_expires: null }) })
+} }));
+const lockedDb = {
+  prepare: () => ({ first: async () => ({ lock_token: 'save-token', lock_expires: Date.now() + 60_000 }) })
+};
+await assert.rejects(assertMetadataReadable({ DB: lockedDb }), (error) => rejectedStatus(error, 409));
+await assert.rejects(readRaw({ DB: lockedDb, BUCKET: bucket }, 'notes/note0001.html'), (error) => rejectedStatus(error, 409));
+const unavailableDb = {
+  prepare: () => ({ first: async () => { throw new Error('D1 offline'); } })
+};
+await assert.rejects(assertMetadataReadable({ DB: unavailableDb }), (error) => rejectedStatus(error, 503));
+
 // No DB binding retains the legacy R2 index.json implementation and exact X-Rev.
 const legacyBucket = new MockR2();
 const legacyIndex = '{"v":1,"nodes":[{"id":"legacy01","p":null,"k":"note","t":"Legacy"}]}\n';
@@ -328,4 +418,4 @@ assert.equal(legacyResponse.status, 200);
 assert.equal(await legacyResponse.text(), legacyIndex);
 assert.equal(legacyResponse.headers.get('x-rev'), await revOf(legacyIndex));
 
-console.log('PASS: D1 order/serialization, exact revision, stale 409, hierarchy validation, R2 compensation, retryable cleanup, and legacy R2 fallback.');
+console.log('PASS: D1 serialization/revision, sibling order, stale 409, duplicate/missing/cycle/file validation, note-parent compatibility, ambiguous commit resolution, R2 compensation, staged retry, cleanup retry, shared read barrier, and R2-only fallback.');

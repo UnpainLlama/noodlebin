@@ -316,7 +316,25 @@ async function flushCleanup(env) {
     const db = database(env);
     const rows = await all(db, 'SELECT path FROM archive_cleanup ORDER BY created_at LIMIT 100');
     if (!rows.length || !env.BUCKET || typeof env.BUCKET.delete !== 'function') return;
-    const paths = rows.map((row) => row.path);
+    const paths = [];
+    for (const row of rows) {
+      const path = row.path;
+      const prefix = '_staging/agent01/';
+      const token = path.startsWith(prefix) ? path.slice(prefix.length).split('/')[0] : '';
+      if (/^[a-f0-9]{48}$/.test(token)) {
+        try {
+          const recovery = await env.BUCKET.get('_staging/agent01/' + token + '/recovery.json');
+          // Never auto-delete backups belonging to an unresolved save. An owner
+          // can remove the manifest after reconciling the D1 state and R2 keys.
+          if (recovery) continue;
+        } catch (error) {
+          console.error('Unable to inspect D1/R2 recovery manifest; retain cleanup object', { path, error });
+          continue;
+        }
+      }
+      paths.push(path);
+    }
+    if (!paths.length) return;
     await env.BUCKET.delete(paths);
     const marks = paths.map(() => '?').join(',');
     await run(db, 'DELETE FROM archive_cleanup WHERE path IN (' + marks + ')', paths);

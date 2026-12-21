@@ -8,6 +8,6 @@
     "secrets": "node scripts/create-admin.js",
     "import": "node scripts/import-legacy.js",
     "verify": "node scripts/verify-data.js",
-    "test": "node --check public/js/app.js && node --check public/js/viewers.js && node --check public/js/save-policy.js && node --test tests/*.test.js"
+    "test": "node --check public/js/app.js && node --check public/js/viewers.js && node --check public/js/save-policy.js && node --check functions/_lib/store.js && node --check functions/_lib/d1.js && node --check functions/api/index.js && node --check functions/api/save.js && node --check scripts/import-index.js && node --check scripts/verify-d1-compat.mjs && node --test tests/*.test.js && node scripts/verify-d1-compat.mjs && node scripts/import-index.js scripts/fixtures/agent-01-roundtrip.json"
   }
 }
