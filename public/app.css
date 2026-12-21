@@ -5,6 +5,48 @@
 
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#101216;--panel:#171a20;--panel-2:#1d2129;--panel-3:#242a34;--line:#2b303a;--line-soft:#222731;--text:#e6e9ef;--muted:#9299a7;--subtle:#697180;--accent:#a78bfa;--accent-strong:#8b6cf0;--green:#70d6a5;--red:#f08080;--yellow:#e8c879;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+
+/* Legacy semantic-token fallbacks.
+   These keep the pre-theme pages visually compatible until data-style and
+   data-mode are initialized by the application integration. Theme-specific
+   html[data-style][data-mode] declarations have higher specificity and
+   override these defaults when the picker is active. */
+:root {
+  --success: var(--green);
+  --warning: var(--yellow);
+  --danger: var(--red);
+  --warning-surface: #3b2d1b;
+  --warning-line: #856331;
+  --danger-line: #684044;
+  --selected-bg: #2b263b;
+  --selected-line: #44395e;
+  --editor-text: #d8dce5;
+  --editor-heading: #f1f2f7;
+  --code-bg: #0c0f14;
+  --code-text: #a8d8b8;
+  --code-accent: #c5b4ff;
+  --link: #b8a3ff;
+  --input-bg: #11141a;
+  --focus: var(--accent);
+  --focus-wash: #a78bfa1c;
+  --success-wash: #70d6a51a;
+  --scrim: #050609b8;
+  --overlay-blur: 4px;
+  --menu-bg: #20242c;
+  --menu-shadow: 0 14px 40px #0008;
+  --dialog-shadow: 0 20px 60px #0009;
+  --card-shadow: none;
+  --control-shadow: none;
+  --scrollbar-thumb: #343b48;
+  --selection-bg: #55428c;
+  --selection-text: #fff;
+  --brand-gradient: linear-gradient(145deg, #b69cff, #8061df);
+  --brand-ink: #171321;
+  --line-strong: #414958;
+  --accent-strong-hover: #9b80f6;
+  --on-accent: #fff;
+}
+
 html,body{width:100%;height:100%;min-height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);overflow:hidden}
 body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 [hidden]{display:none!important}
