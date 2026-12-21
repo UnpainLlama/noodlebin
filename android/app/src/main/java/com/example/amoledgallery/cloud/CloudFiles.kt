@@ -1,9 +1,10 @@
 package com.example.amoledgallery.cloud
 
 /**
- * Placeholder for authenticated access to private R2-backed file objects.
+ * Private file access through GET /api/files/{id}.{extension}?name=...&dl=1.
  *
- * URL shape, streaming, cache policy and content-disposition behavior must follow the approved API
- * contract; no direct/public R2 access is implemented here.
+ * Files are served by the authenticated Pages API from private R2. Never construct direct/public
+ * R2 URLs. Stream downloads and follow the content-disposition and MIME policy in
+ * docs/api/contract-v1.md.
  */
 class CloudFiles
