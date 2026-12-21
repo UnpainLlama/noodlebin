@@ -92,4 +92,6 @@ Only source text and a synthetic 10-byte object in a local mock R2 harness were 
 
 ## 9. Pull request
 
-PR URL and implementation commit SHA will be recorded here after the pull request is opened.
+- PR: https://github.com/UnpainLlama/noodlebin/pull/5 (targets `next`; open, not merged).
+- Route/helper implementation commit: `04329a76ec51d752940fa544e36904999f9071d3`.
+- PR head when opened: `64ff9f1dbe170b42fc9e27368c70eb6372fda6ef`; a subsequent handoff-only commit records this PR metadata.
