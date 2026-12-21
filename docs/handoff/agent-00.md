@@ -1,0 +1,77 @@
+# Agent 00 — Foundation handoff
+
+## 1. Objective status
+
+**Partial completion — foundation branch and source scaffolding created; acceptance gate not yet passed.**
+
+The initial `next` branch was created from the recorded Noodlebin main commit. A dedicated `agent-00-foundation` branch was created from `next`. The Prism Gallery source project, GPL-3.0 license and cloud scaffolding were added to the dedicated branch. The database migration, preview binding placeholders, and CI workflows are included as source changes, but no local build or test evidence is available yet. The acceptance gate must remain open until CI produces successful web and Android evidence and owner-supplied Cloudflare IDs are configured.
+
+## 2. Exact files changed
+
+The complete diff is the authoritative list. Foundation additions/updates include:
+
+- `android/**`: imported Prism Gallery Gradle project, resources, manifest, adjusted README and app Gradle dependency; cloud models, upload queue, and Compose screen/settings stubs.
+- `.github/workflows/test.yml`: run existing web test suite for PRs targeting `next` and `main`.
+- `.github/workflows/android.yml`: Android debug and release builds, APK artifact upload and APK byte-size summary.
+- `migrations/0001_init.sql`: metadata-only D1 schema and parent/order index.
+- `wrangler.toml`: D1 binding and distinct preview D1/R2 binding placeholders.
+- `docs/architecture/node-model.md`: source-verified field semantics, ordering and R2 object mapping.
+- `docs/architecture/foundation.md`: source provenance, security posture, unresolved API boundary and environment setup.
+- `docs/handoff/agent-00.md`: this report.
+
+## 3. Implementation summary
+
+The Prism Gallery application is copied under `android/` without a nested Git repository, build outputs, signing keys or release signing configuration. Its declared Kotlin namespace `com.example.amoledgallery` and existing application ID `com.prismgallery.app` are preserved. GPL-3.0 license and source copyright notices are retained.
+
+The manifest adds network permissions, rejects cleartext traffic and disables Android backup. WorkManager KTX 2.9.1 is the only new Android dependency. Cloud node metadata and transfer models are defined once; the UI/repository/session/file/upload components remain deliberately minimal stubs until the backend contract is agreed.
+
+The D1 schema maps verified node fields and derives `pos` from the order of each parent's entries in the existing index. Note HTML and file bytes remain in private R2.
+
+## 4. Dependencies and contract notes
+
+- Existing Gradle toolchain: AGP 8.5.2, Kotlin 2.0.21, Gradle 8.9, JDK 17.
+- Added Android dependency: `androidx.work:work-runtime-ktx:2.9.1`.
+- Networking contract: platform `HttpURLConnection` and `org.json` only.
+- No endpoints, auth token structure, API response fields, upload routes, pagination, or retry semantics were invented.
+- D1 IDs and preview R2 bucket name are explicit owner-supplied placeholders. Do not deploy until replaced with distinct real resources.
+- The inspected Noodlebin main tree contains no checked-in `index.json` fixture. The legacy importer rewrites IDs, so it must not be used as the ID-preserving migration path.
+
+## 5. Commands and test evidence
+
+| Check | Command / evidence | Result |
+|---|---|---|
+| Baseline web tests | `npm test` | Not run: local clone failed before repository files could be obtained because the environment could not resolve `github.com`. |
+| Post-change web tests | `npm test` | Not run locally for the same reason. |
+| Android debug/release build | `cd android && ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease` | Not run locally; no local Android SDK/build evidence was established. |
+| GitHub Actions | `web-tests` and `android-build` workflows | Pending actual PR-triggered results. Do not treat workflow definitions as passing evidence. |
+
+Exact failed baseline retrieval command:
+`git clone --depth=1 --branch main https://github.com/UnpainLlama/noodlebin.git /tmp/noodlebin-agent00`
+Result: `fatal: unable to access 'https://github.com/UnpainLlama/noodlebin.git/': Could not resolve host: github.com`.
+
+## 6. Known defects and limitations
+
+- Cloud APIs and UI are stubs, not an operational integration.
+- Application ID is preserved from the source project; confirm that this existing store identity is the intended deployment identity before release.
+- Preview and production D1 identifiers and preview R2 bucket name must be supplied by the owner.
+- No checked-in archive fixture was available to test lossless migration or sibling ordering.
+- No Android APK size is reported here until CI creates actual APK artifacts.
+- The first PR may require a follow-up run after workflow definitions are present on the base branch, depending on GitHub Actions workflow policy.
+
+## 7. Security and data impact
+
+No secrets, `.dev.vars`, keystores, signing configs, local databases, APKs or private archive files were added. The Android manifest disallows cleartext and Android backup. The production bucket name remains the existing root binding only; preview has a separate placeholder bucket. No production D1/R2 access, migration, or deployment was performed. No production data was changed.
+
+## 8. Outstanding work
+
+1. Replace D1 and preview R2 placeholders with owner-provisioned, isolated resources after dashboard review.
+2. Agree and document the versioned Noodlebin API contract with backend owners.
+3. Add synthetic migration fixtures and tests that prove ID, metadata, hierarchy and sibling-order preservation.
+4. Implement D1-backed metadata APIs and authenticated R2 body/file endpoints in their assigned owners' paths.
+5. Implement Android cloud UI, authentication, downloads, uploads and offline queue behavior against that contract.
+6. Obtain successful PR CI evidence for web tests and both Android build variants; attach APK artifact sizes.
+7. Review and merge the pull request only through the repository's normal review process.
+
+## 9. Pull request
+
+To be populated after the dedicated branch is pushed and the pull request is created. No merge is performed by Agent 00.

@@ -3,8 +3,26 @@ pages_build_output_dir = "public"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 
-# R2 binding for Pages Functions; keep this name in sync with env.BUCKET.
+# Production Pages binding. Keep this bucket private.
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "noodlebin-data"
-# Do not add GitHub data credentials; the app no longer uses GitHub for storage.
+
+# Production D1 metadata database. The ID must be supplied by the owner before deployment.
+[[d1_databases]]
+binding = "DB"
+database_name = "noodlebin"
+database_id = "OWNER_SUPPLIED_PRODUCTION_D1_DATABASE_ID"
+preview_database_id = "OWNER_SUPPLIED_PREVIEW_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Preview Pages must override both storage bindings; never inherit the production bucket/database.
+[[env.preview.r2_buckets]]
+binding = "BUCKET"
+bucket_name = "OWNER_SUPPLIED_PREVIEW_R2_BUCKET_NAME"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "noodlebin-preview"
+database_id = "OWNER_SUPPLIED_PREVIEW_D1_DATABASE_ID"
+migrations_dir = "migrations"
