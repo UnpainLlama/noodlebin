@@ -80,5 +80,5 @@ No test pass is claimed. Repository CI results should be reviewed on the pull re
 
 No production credentials, cookies, secrets, D1/R2 resources or live archive data were accessed. No deployment, migration or production data change was performed.
 
-- PR URL: to be filled after pull request creation.
-- Implementation commit SHA: to be filled after branch commit creation.
+- PR URL: https://github.com/UnpainLlama/noodlebin/pull/7
+- Implementation commit SHA: 969e1d4455651b1ccfee120c399d143bc32ffafb
