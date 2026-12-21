@@ -280,7 +280,8 @@ body { background-image: var(--page-backdrop, none); background-attachment: fixe
 .login p, #lm { color: var(--muted); }
 .login label { color: var(--text); }
 .login input { background: var(--input-bg, var(--panel-2)); }
-.login .tb-btn { color: var(--on-accent, #fff); }
+.login .tb-btn { color: var(--on-accent, #fff); background: var(--accent-strong); border-color: var(--accent-strong); }
+.login .tb-btn:hover { color: var(--on-accent, #fff); background: var(--accent-strong-hover, var(--accent-strong)); border-color: var(--accent-strong-hover, var(--accent-strong)); }
 .login .tb-btn:focus-visible { outline-offset: 3px; }
 #qf.act { color: var(--accent); border-color: var(--accent); background: var(--selected-bg); }
 ::selection { background: var(--selection-bg, var(--accent)); color: var(--selection-text, #fff); }
@@ -289,6 +290,7 @@ body { background-image: var(--page-backdrop, none); background-attachment: fixe
   outline: 2px solid var(--focus, var(--accent));
   outline-offset: 2px;
 }
+.mi:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
 button, input, select, a, [contenteditable="true"], .tn, .mi { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
