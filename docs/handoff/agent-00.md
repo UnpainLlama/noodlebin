@@ -4,7 +4,7 @@
 
 **Partial completion — foundation branch and source scaffolding created; acceptance gate not yet passed.**
 
-The initial `next` branch was created from the recorded Noodlebin main commit. A dedicated `agent-00-foundation` branch was created from `next`. The Prism Gallery source project, GPL-3.0 license and cloud scaffolding were added to the dedicated branch. The database migration, preview binding placeholders, and CI workflows are included as source changes, but no local build or test evidence is available yet. The acceptance gate must remain open until CI produces successful web and Android evidence and owner-supplied Cloudflare IDs are configured.
+The initial `next` branch was created from the recorded Noodlebin main commit. A dedicated `agent-00-foundation` branch was created from `next`. The Prism Gallery source project, GPL-3.0 license and cloud scaffolding were added to the dedicated branch. The database migration, preview binding placeholders, and CI workflows are included as source changes, but no local build or baseline test evidence is available. PR CI has passed the web tests; Android debug/release is still building. The acceptance gate remains open until successful Android build evidence is attached and owner-supplied Cloudflare IDs are configured.
 
 ## 2. Exact files changed
 
@@ -23,7 +23,7 @@ The complete diff is the authoritative list. Foundation additions/updates includ
 
 The Prism Gallery application is copied under `android/` without a nested Git repository, build outputs, signing keys or release signing configuration. Its declared Kotlin namespace `com.example.amoledgallery` and existing application ID `com.prismgallery.app` are preserved. GPL-3.0 license and source copyright notices are retained.
 
-The manifest adds network permissions, rejects cleartext traffic and disables Android backup. WorkManager KTX 2.9.1 is the only new Android dependency. Cloud node metadata and transfer models are defined once; the UI/repository/session/file/upload components remain deliberately minimal stubs until the backend contract is agreed.
+The manifest adds network permissions, rejects cleartext traffic and disables Android backup. Legacy backup XML and Android 12+ data-extraction XML explicitly exclude all app-data domains from cloud backup and device-to-device transfer. The release signing configuration and upstream signing certificate claims were removed; CI artifacts are unsigned. WorkManager KTX 2.9.1 is the only new Android dependency. Cloud node metadata and transfer models are defined once; the UI/repository/session/file/upload components remain deliberately minimal stubs until the backend contract is agreed.
 
 The D1 schema maps verified node fields and derives `pos` from the order of each parent's entries in the existing index. Note HTML and file bytes remain in private R2.
 
@@ -41,9 +41,9 @@ The D1 schema maps verified node fields and derives `pos` from the order of each
 | Check | Command / evidence | Result |
 |---|---|---|
 | Baseline web tests | `npm test` | Not run: local clone failed before repository files could be obtained because the environment could not resolve `github.com`. |
-| Post-change web tests | GitHub Actions `R2 storage tests` [run 50776574988](https://github.com/UnpainLlama/noodlebin/actions/runs/50776574988) | **PASS** — `npm ci` and `npm test` completed successfully on the PR head. |
-| Android debug/release build | GitHub Actions `Android builds` [run 50776574998](https://github.com/UnpainLlama/noodlebin/actions/runs/50776574998) | In progress at handoff update. First attempt failed during SDK setup (`tools` package removed upstream); action was updated from v3 to v4 and retry reached Gradle. |
-| GitHub Actions | `web-tests` and `android-build` workflows | Pending actual PR-triggered results. Do not treat workflow definitions as passing evidence. |
+| Post-change web tests | GitHub Actions `R2 storage tests` [run 50777277683](https://github.com/UnpainLlama/noodlebin/actions/runs/50777277683) | **PASS** — `npm ci` and `npm test` completed successfully on the PR head. |
+| Android debug/release build | GitHub Actions `Android builds` [run 50777277668](https://github.com/UnpainLlama/noodlebin/actions/runs/50777277668) | In progress at handoff update. The first attempt failed during SDK setup (`tools` package removed upstream); action was updated from v3 to v4. The latest run has passed SDK setup and is executing the Gradle build. |
+| SQLite schema smoke test | In-memory Python `sqlite3` execution of the migration SQL | PASS — table and index created; invalid kind, bookmark and negative-size constraints rejected. This does not replace a D1 test. |
 
 Exact failed baseline retrieval command:
 `git clone --depth=1 --branch main https://github.com/UnpainLlama/noodlebin.git /tmp/noodlebin-agent00`
